@@ -6,7 +6,7 @@ Happy new year! I've come back from break with quite a bit of enthusiasm for pic
 
 # 1.1 -> 2.0 Roadmap
 
-I've decided to cut 1.1 at 4cd77b21821fc3b9e61868e2f71f75ce79c1a025. Everything after this changeset will go into an upcoming 2.0.
+I've decided to cut 1.1 at 4cd77b21821fc3b9e61868e2f71f75ce79c1a025.
 
 ## gopkg.in
 
