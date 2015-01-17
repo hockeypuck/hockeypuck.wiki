@@ -43,7 +43,7 @@ Most of the above improvements I've recently introduced into conflux, I'd like i
 
 ## Simplified approach to workers
 
-I'd like to replace the Hockeypuck worker pool with a rate-limiting http.Handler -- effectively pushing this concern down to middleware and out of the handlers. This will greatly simplify the HKP implementation and make the handlers much more reusable.
+I'd like to replace the Hockeypuck worker pool with a rate-limiting http.Handler -- effectively pushing this concern down to middleware and out of the HKP handlers.
 
 ## Improved data modeling
 
