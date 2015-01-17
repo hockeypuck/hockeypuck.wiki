@@ -30,7 +30,7 @@ I've gotten a few feature requests around SKS recon that have required improveme
 * Improve the coding style. I started conflux (and hockeypuck) without much Go experience, and it's starting to show...
 * Migrated tests to use [gocheck](https://gopkg.in/check.v1) suites. Tests are much simpler and seem to be more repeatable & reliable now.
 
-The above is now API versioned at [gopkg.in/hockeypuck/conflux.v2](https://gopkg.in/hockeypuck/conflux.v2).
+The above is API versioned at [gopkg.in/hockeypuck/conflux.v2](https://gopkg.in/hockeypuck/conflux.v2). I'll be adding more godocs to v2 and fixing bugs but that's about it.
 
 An upcoming v3 might have some additional improvements to the prefix tree interface & backends. I'd like them to better support transactional inserts & removes.
 
