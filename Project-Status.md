@@ -12,15 +12,13 @@ I've decided to cut 1.1 at 4cd77b21821fc3b9e61868e2f71f75ce79c1a025.
 
 I've decided to version APIs with gopkg.in. Project dependencies with unstable APIs will get forked into the hockeypuck org and versioned, to avoid future interruptions. My goal here is for hockeypuck to be go-gettable and runnable.
 
-Hockeypuck 1.1 will be branched at v1 and import paths updated there. 1.1 is in maintenance bugfix mode and not being actively developed. Changes there will be made to master and then merged into v1.
+Hockeypuck 1.1 will be branched at v1 and import paths updated there. 1.1 is in maintenance bugfix mode and not being actively developed.
 
-Hockeypuck 2.0 will be developed in the v2 branch, which should be considered unstable until 2.0 releases. I'm not crazy about developing in the v2 branch (one should really use v0 for that) but since many of you have been using trunk, I think this will be less disruptive, and probably ok since hockeypuck seems to be used as an application instead of a library.
-
-I considered using the go-hockeypuck org for a vanity gopkg URL, gopkg.in/hockeypuck.v2, but decided to keep it here for now. So new import paths will be:
-
-[gopkg.in/hockeypuck/hockeypuck.v2](gopkg.in/hockeypuck/hockeypuck.v2).
+New development will go into master until v2 is stable enough to branch.
 
 ## conflux updates
+
+Prior conflux master has been branched at v1, and is now versioned at gopkg.in/hockeypuck/conflux.v1.
 
 I've gotten a few feature requests around SKS recon that have required improvements to the [conflux](https://github.com/cmars/conflux) project that provides the set reconciliation algorithm & protocol. A brief summary of what's been done:
 
@@ -31,9 +29,7 @@ I've gotten a few feature requests around SKS recon that have required improveme
 * Improve the coding style. I started conflux (and hockeypuck) without much Go experience, and it's starting to show...
 * Migrated tests to use [gocheck](https://gopkg.in/check.v1) suites. Tests are much simpler and seem to be more repeatable & reliable now.
 
-The above is API versioned at [gopkg.in/hockeypuck/conflux.v2](gopkg.in/hockeypuck/conflux.v2).
-
-Existing conflux master has been branched at v1, will be versioned at gopkg.in/hockeypuck/conflux.v1.
+The above is now API versioned at [gopkg.in/hockeypuck/conflux.v2](gopkg.in/hockeypuck/conflux.v2).
 
 An upcoming v3 might have some additional improvements to the prefix tree interface & backends. I'd like them to better support transactional inserts & removes.
 
