@@ -13,24 +13,24 @@ I've decided to version APIs with gopkg.in. Project dependencies with unstable A
 
 Hockeypuck 1.1 will be branched at v1 and import paths updated there. 1.1 is in maintenance bugfix mode and not being actively developed. Changes there will be made to master and then merged into v1.
 
-Hockeypuck 2.0 will be developed in the v2 branch, which should be considered unstable until 2.0 releases. I'm not crazy about developing in the v2 branch (one should really use v0 for that) but since many of you have been using trunk, I think this will be less disruptive, and probably ok since hockeypuck mostly used as an application instead of a library, AFAIK.
+Hockeypuck 2.0 will be developed in the v2 branch, which should be considered unstable until 2.0 releases. I'm not crazy about developing in the v2 branch (one should really use v0 for that) but since many of you have been using trunk, I think this will be less disruptive, and probably ok since hockeypuck seems to be used as an application instead of a library.
 
-I considered using the go-hockeypuck org for a vanity gopkg URL, gopkg.in/hockeypuck.v2, but decided to keep it here. So new import paths will be:
+I considered using the go-hockeypuck org for a vanity gopkg URL, gopkg.in/hockeypuck.v2, but decided to keep it here for now. So new import paths will be:
 
-gopkg.in/hockeypuck/hockeypuck.v2
+[gopkg.in/hockeypuck/hockeypuck.v2](gopkg.in/hockeypuck/hockeypuck.v2).
 
 ## conflux updates
 
 I've gotten a few feature requests around SKS recon that have required improvements to the [conflux](https://github.com/cmars/conflux) project that provides the set reconciliation algorithm & protocol. A brief summary of what's been done:
 
-* Using BurntSushi TOML package for marshaling config into a Settings structure.
+* [BurntSushi TOML](https://github.com/BurntSushi/toml) for marshaling recon settings into a model struct.
 * Support partners listening on different addresses for HKP and recon. Support for IPv6 addresses.
-* logrus for logging, supports log levels and structured messages. Hoping to turn down the noise in logs...
-* errgo for improved error management and traceability in logs.
-* Improve the coding style. I wrote conflux (and hockeypuck) before picking up good habits.
-* Migrated tests to use gocheck suites. Tests are much simpler and seem to be more repeatable & reliable now.
+* [logrus](https://github.com/Sirupsen/logrus) for log levels and structured log messages. Hoping to turn down the noise in logs...
+* [errgo](https://gopkg.in/errgo.v1) for improved error management and traceability in logs.
+* Improve the coding style. I started conflux (and hockeypuck) without much Go experience, and it's starting to show...
+* Migrated tests to use [gocheck](https://gopkg.in/check.v1) suites. Tests are much simpler and seem to be more repeatable & reliable now.
 
-The above is in gopkg.in/hockeypuck/conflux.v2.
+The above is API versioned at [gopkg.in/hockeypuck/conflux.v2](gopkg.in/hockeypuck/conflux.v2).
 
 Existing conflux master has been branched at v1, will be versioned at gopkg.in/hockeypuck/conflux.v1.
 
@@ -38,15 +38,15 @@ An upcoming v3 might have some additional improvements to the prefix tree interf
 
 ## Database backend refactoring
 
-I've recently gotten a contribution to decouple the key storage from PostgreSQL. I'm very excited about this, as not only will it enable new applications for working with the WoT, it will make the handlers much more testable.
+I've recently gotten a contribution towards decoupling the key storage from PostgreSQL. I'm very excited about this, as not only will it enable new applications for working with the WoT, it will make the handlers much more testable. And this fits well with plans I have below..
 
 ## conflux.v2-style improvements
 
-Most of the above improvements I've introduced into conflux, I'd like to add to hockeypuck.v2 as well.
+Most of the above improvements I've recently introduced into conflux, I'd like in hockeypuck.v2 as well.
 
 ## Simplified approach to workers
 
-I'd like to replace the Hockeypuck worker pool with a rate-limiting http.Handler -- effectively pushing it down to middleware. This will greatly simplify the HKP implementation and make it more reusable.
+I'd like to replace the Hockeypuck worker pool with a rate-limiting http.Handler -- effectively pushing this concern down to middleware and out of the handlers. This will greatly simplify the HKP implementation and make the handlers much more reusable.
 
 ## Improved data modeling
 
