@@ -26,6 +26,7 @@ I've gotten a few feature requests around SKS recon that have required improveme
 * Support partners listening on different addresses for HKP and recon. Support for IPv6 addresses.
 * [logrus](https://github.com/Sirupsen/logrus) for log levels and structured log messages. Hoping to turn down the noise in logs...
 * [errgo](https://gopkg.in/errgo.v1) for improved error management and traceability in logs.
+* [tomb](https://gopkg.in/tomb.v2) for concurrency management. tomb provides a simple goroutine lifecycle management pattern that isn't hard to implement, but it is very nice to tuck that concern away and not have to deal with "shutdown" channels all over the place.
 * Improve the coding style. I started conflux (and hockeypuck) without much Go experience, and it's starting to show...
 * Migrated tests to use [gocheck](https://gopkg.in/check.v1) suites. Tests are much simpler and seem to be more repeatable & reliable now.
 
