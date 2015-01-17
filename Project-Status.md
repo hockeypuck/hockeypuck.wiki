@@ -1,6 +1,7 @@
-# Hockeypuck Plans
+# Hockeypuck Project Status
 
-2015/01/17
+### 2015/01/17
+
 Happy new year! I've come back from break with quite a bit of enthusiasm for picking up Hockeypuck development and making OpenPGP more awesome. Here's what I've got in store:
 
 # 1.1 -> 2.0 Roadmap
@@ -62,4 +63,4 @@ I'd also really like to start supporting a Content-Type: application/json respon
 
 ## Improved OpenPGP support
 
-I recently started using GnuPG 2.1.0, and while it seems that my ECC keys are stored in Hockeypuck, they're not displayed very well. Really would like to change that, and support users with ed25519 keys.
+I recently started using GnuPG 2.1.0, and while it seems that my ECC keys are stored in Hockeypuck, they're not displayed very well. Really would like to change that, and better support users with ed25519 keys.
