@@ -51,7 +51,7 @@ While the keyserver could be proactive and email the graylisted key holder by us
 
 ## New web UIs or APIs for key management
 
-While one can imagine all sorts of neat solutions to allow users to "edit their key preferences" using OpenPGP encrypted emails or clearsigned messages to control them, this would need some serious market validation to be worth the effort. 
+While one can imagine all sorts of neat solutions to allow users to "edit their key preferences" via OpenPGP encrypted-emailed links or clearsigned HTTP requests, this would need some serious market validation to be worth the effort.
 
 # Security considerations
 TODO
