@@ -25,16 +25,37 @@ Once a key crosses a max length threshold, it becomes graylisted, which enacts a
 
 Self-signatures on graylisted keys are by definition authenticated, and so they are accepted. This ensures availability of changes to user IDs and subkeys, including revocations. Of course, the authenticated key material must all fit under the max key length limit, but if it is a legitimate key, this should not be an issue.
 
-### Administrator decree
+### Whitelisting by administrator decree
 
-A keyserver administrator may decree that a key should be trusted and instruct the keyserver to unconditionally accept signatures made by it.
+A keyserver administrator may decree that a key's third party signatures should always be trusted and instruct the keyserver to unconditionally accept all signatures made by it on all keys.
 
 ### Management by key owner
 
-No one is really in a place to say which is a valid signature on a key and which is spam, other than the key holder themselves! So, we can allow the key holder to update their own keyring and update it. They'd edit the public key they want to upload with `gpg --edit-key` and the `delsig` command, then upload it clearsigned to the keyserver with something like:
+No one is really in a place to say which is a valid signature on a key and which is spam, other than the key holder themselves! So, we can allow the key holder to update their own keyring and update it. They'd edit the public key they want to upload with `gpg --edit-key` and the `delsig` command, then upload it with a detached signature to the keyserver. When the key signature is POSTed in the request, the keyserver verifies the signature and if valid, accepts the contents of the uploaded key. Here is an example script that does this:
 
 ```
-$ gpg --export -a 6B787E5FB493FA4FD0095D106DEC2758ACD5A973 | gpg --clearsign | curl -X POST --data @/dev/stdin https://keys.hockeypuck.io/pks/add
+#!/bin/bash
+
+set -eu
+
+if [[ -z "${1:-}"  || -z "${2:-}" ]]; then
+        >&2 echo "Usage: $0 <key id> <keyserver URL>"
+        exit 1
+fi
+
+keytext=$(mktemp)
+trap "rm -f $keytext" EXIT
+
+keysig=$(mktemp)
+trap "rm -f $keytext $keysig" EXIT
+
+gpg --export -a $1 >$keytext
+gpg --detach-sign -a <$keytext >$keysig
+
+curl -i -v \
+        --data-urlencode keytext@$keytext \
+        --data-urlencode keysig@$keysig \
+        $2/pks/add
 ```
 
 ### Trusted peers
@@ -57,11 +78,40 @@ While the keyserver could be proactive and email the graylisted key holder by us
 
 While one can imagine all sorts of neat solutions to allow users to "edit their key preferences" via OpenPGP encrypted-emailed links or clearsigned HTTP requests, this would need some serious market validation to be worth the effort.
 
+## Consistency guarantees
+
+The SKS gossip protocol offers "best-effort" discovery of key updates among keyserver peers. Each server is free to decide what it wants to share, keep and throw away. You can try to coordinate keyserver configuration in a pool, but doing so ossifies the keyserver network and prevents innovation. It is best in the author's opinion to let keyservers drift and each decide what to share, keep and throw away.
+
+(If strong consistency _is_ a requirement, the protocol should enforce it. Such protocols exist: they are blockchains! Note that this could also solve the spam problem. ZK methods might also solve the non-repudiation problem for those whom that is an anti-feature. The only question here is whether such a chain has a potential market capitalization large enough to make it worthwhile.)
+
 # Security considerations
-TODO
+
+Owners of graylisted keys will still be able to distribute self-signed updates to their key, which are probably the most important signatures to distribute. This ensures that the key owner's WoT counterparts still discover revocations and key rotations in a timely fashion.
+
+## Impact on third-party signature distribution
+
+There is a security issue with graylisting in that only self-signed content is accepted on graylisted keys. This means that a key signer may not be able to distribute their revocation of a prior attestation made on someone else's key. For example:
+- Alice signs Bob's key
+- Bob's key becomes graylisted
+- Bob uploads his key with an authenticating signature, and Alice's signature on it.
+- Alice decides that signature was a mistake.
+- Alice revokes that signature and uploads that revocation to a keyserver, but it doesn't get accepted.
+
+The thing is, signature distribution is _already_ being blocked by attackers in an uncontrolled fashion, so this implementation doesn't really reduce security of keys under attack. This can be mitigated by:
+- Asking a keyserver operator to whitelist a key for signature distribution
+- Running ones own keyserver and whitelisting it
 
 # Compatibility
-TODO
+
+Adding an optional `keysig` parameter to /pks/add should be backward compatible with existing keyservers. New keyservers can use it to authenticate key material. It should be safe for GnuPG to do this automatically when sending keys -- and much easier to implement and roll out than engineering new extensions into the OpenPGP spec.
 
 # Plan
 TODO
+
+# Notes
+
+## Empirical observations of spam attacks
+ 
+Tor project signing key has been targeted by spammers: http://pool.sks-keyservers.net:11371/pks/lookup?op=vindex&search=0xa3c4f0f979caa22cdba8f512ee8cbc9e886ddd89.
+
+During a backload, lots of recurring packets of this length: `WARN[131825] dropped packet                                length=300006 max=8192`.
