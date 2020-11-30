@@ -62,9 +62,6 @@ curl -i -v \
 
 What if a key becomes graylisted among several hockeypuck keyservers in a pool? We can designate peers as a source of authenticated key material for graylisted keys. Operators of trusted keyservers in a pool should probably already agree on max key length and other filtering limits. This designation would be opt-in, so that hockeypuck can still gossip with legacy keyservers without compromising graylist policy.
 
-# Design
-TODO
-
 # Out of scope
 
 ## Email notification / verification
@@ -98,9 +95,6 @@ The thing is, signature distribution is _already_ being blocked by attackers in 
 # Compatibility
 
 Adding an optional `keysig` parameter to /pks/add should be backward compatible with existing keyservers. New keyservers can use it to authenticate key material. It should be safe for GnuPG to do this automatically when sending keys -- and much easier to implement and roll out than engineering new extensions into the OpenPGP spec.
-
-# Plan
-TODO
 
 # Notes
 
