@@ -39,7 +39,7 @@ $ gpg --export -a 6B787E5FB493FA4FD0095D106DEC2758ACD5A973 | gpg --clearsign | c
 
 ### Trusted peers
 
-What if a key becomes graylisted among several hockeypuck keyservers in a pool? We can designate peers as a source of authenticated key material for graylisted keys. Operators of trusted keyservers should probably already agree on max key length and other filtering limits. This designation would be opt-in, so that hockeypuck can still gossip with legacy keyservers without compromising graylist policy.
+What if a key becomes graylisted among several hockeypuck keyservers in a pool? We can designate peers as a source of authenticated key material for graylisted keys. Operators of trusted keyservers in a pool should probably already agree on max key length and other filtering limits. This designation would be opt-in, so that hockeypuck can still gossip with legacy keyservers without compromising graylist policy.
 
 # Design
 TODO
@@ -61,9 +61,7 @@ While one can imagine all sorts of neat solutions to allow users to "edit their 
 TODO
 
 # Compatibility
-
-## Impacts on peering
-If several keyservers are peering and have similar size limits, they will effectively share 
+TODO
 
 # Plan
 TODO
