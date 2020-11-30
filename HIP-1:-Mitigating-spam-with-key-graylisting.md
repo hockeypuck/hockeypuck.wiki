@@ -78,12 +78,6 @@ While the keyserver could be proactive and email the graylisted key holder by us
 
 While one can imagine all sorts of neat solutions to allow users to "edit their key preferences" via OpenPGP encrypted-emailed links or clearsigned HTTP requests, this would need some serious market validation to be worth the effort.
 
-## Consistency guarantees
-
-The SKS gossip protocol offers "best-effort" discovery of key updates among keyserver peers. Each server is free to decide what it wants to share, keep and throw away. You can try to coordinate keyserver configuration in a pool, but doing so ossifies the keyserver network and prevents innovation. It is best in the author's opinion to let keyservers drift and each decide what to share, keep and throw away.
-
-(If strong consistency _is_ a requirement, the protocol should enforce it. Such protocols exist: they are blockchains! Note that this could also solve the spam problem. ZK methods might also solve the non-repudiation problem for those whom that is an anti-feature. The only question here is whether such a chain has a potential market capitalization large enough to make it worthwhile.)
-
 # Security considerations
 
 Owners of graylisted keys will still be able to distribute self-signed updates to their key, which are probably the most important signatures to distribute. This ensures that the key owner's WoT counterparts still discover revocations and key rotations in a timely fashion.
