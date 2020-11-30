@@ -2,84 +2,56 @@ This comes out of thinking about #79. Hostile key material can be blocked now, b
 
 # Motivation
 
-Once a key grows beyond a reasonable size, its entire contents become suspect. We don't know if the entire key is maliciously created, or if parts of it are legitimate with undesired content added. The only way to overcome this is by authenticating the content in such keys.
+Once a key grows beyond a reasonable size (1MB is probably a sensible limit), its entire contents become suspect. We don't know if the entire key was maliciously created, or if parts of it are legitimate with signature spam added to an innocent user's key. The only way to overcome this is by authenticating the content in such keys.
 
-PGP lacks any sort of mutual authentication. Keyservers are not intended to guarantee or certify the authenticity of a key for any particular purpose -- instead, they merely relay key content. The one job a keyserver has to do, is to make sure that new signatures -- which could be web-of-trust (WoT) attestations of the authenticity of a key's identity, directives to use a subkey for encrypting messages to, verifying signatures from, or authenticating the keyholder, and notices of revocation -- when not to use these keys anymore, or when to stop trusting the entire key's identity.
+PGP lacks any sort of mutual authentication. Keyservers are not intended to guarantee or certify the authenticity of a key for any particular purpose -- instead, they merely relay key content. The one job a keyserver has to do, is to make sure that new signatures are available to all who might want to communicate with the key's owner, or verify the authenticity of that key's signatures.
 
-Ultimately, it is the responsibility of the OpenPGP user to know _which_ keys they want to trust in their own WoT. Anyone can create keys purporting to be anyone, and upload their keys to a keyserver. What one cannot do is, forge such a key with another key holder's actual private key.
-
-Because of this rootless nature, there is no objective means of authenticating keys in the global pool of OpenPGP keyservers. Spammers have exploited this property and attacked the global keyserver network in the following ways:
+Ultimately, it is the responsibility of the OpenPGP user to know _which_ keys they want to trust in their own WoT. Anyone can create keys purporting to be anyone, and upload their keys to a keyserver. Because of this rootless nature, there is no objective means of authenticating keys in the global pool of OpenPGP keyservers. Troublemakers have exploited this property and attacked the global keyserver network in the following ways:
 - Submitting keys with a large number of small attestations, which appear to have been made by automatically generated unique signing keys. Some of these are quite weak (making it computationally easier to generate them) but some use modern fast secure algorithms like EdDSA.
 - Adding a large number of these small attestations to keys that appear to be legitimate OpenPGP users.
 - Adding large sized signatures to generated or existing keys.
 
-This has resulted in a partial DoS attack of the global keyserver pool. Keys with a sufficiently large amount of attestations can be made to run out of memory and crash, and keyserver resources are wasted as a result. While this issue can be mitigated for keyserver operators by limiting the amount of content allowed per key, as was done in #85, this leaves WoT users still exposed to a DoS. An attacker only needs to add enough garbage signatures to a key for it to be rejected, and then no more attestations on that key will be accepted.
+This has resulted in a partial DoS attack of the global keyserver pool. Keys with a sufficiently large amount of attestations can waste resources on a keyserver, cause it to run out of memory and crash, and generally increase the operating and maintenance costs. While this issue can be mitigated for keyserver operators by limiting the amount of content allowed per key, as was done in #85, this leaves WoT users still exposed to a DoS. An attacker only needs to add enough garbage signatures to a key for it to become rejected by an upper key size limit, and then no more attestations on that key will be accepted. This could be used to block communications with the target key, or compromise security, since revocations could be blocked as well.
 
 # Examples of interactions
 
-Once a key crosses a max length threshold, its fingerprint is added to a graylist. This graylist is used as follows:
+## Graylisted keys
 
-## Key owner authentication
+Once a key crosses a max length threshold, it becomes graylisted, which enacts a special policy for the key -- only authenticated key material is accepted.
 
-The owner of the graylisted key is sent an encrypted email, something like this:
+## Types of authentication
 
-```
-To: alice@example.com
-Subject: Please confirm your OpenPGP public key at keys.hockeypuck.io.
+### Self-signatures
 
-Hi,
-Your OpenPGP public key (fingerprint 0xdeadbeef...) was recently uploaded to the keyserver at https://keys.hockeypuck.io. Unfortunately, your key contained a large number of signatures, some of which may have been generated by an attacker trying to prevent the timely distribution of your key to your web-of-trust.
+Self-signatures on graylisted keys are by definition authenticated, and so they are accepted. This ensures availability of changes to user IDs and subkeys, including revocations. Of course, the authenticated key material must all fit under the max key length limit, but if it is a legitimate key, this should not be an issue.
 
-To VERIFY your key and add it to this keyserver (and its peers), please click the following link:
+### Administrator decree
 
-https://keys.hockeypuck.io/keys/0xdeadbeef.../verify?token=eab28a25-27b1-4439-b47e-461ce4d6f78c
+A keyserver administrator may decree that a key should be trusted and instruct the keyserver to unconditionally accept signatures made by it.
 
-To BLOCK your key so that it will not be listed on this keyserver in any form, you may click the following link instead:
+### Management by key owner
 
-https://keys.hockeypuck.io/keys/0xdeadbeef.../block?token=c787ee20-d348-450b-8c63-6ef6236f1f63
-
-Thanks,
-Your neighborhood friendly keyserver
-
-This message was automatically generated by a keyserver using the email address found in a publicly available key signature.
-```
-
-If the owner clicks the verify link, the key is added with self-signatures made by that key only.
-
-## WoT signer authentication
-
-All the _signing_ keys on this key will also receive a similar email.
+No one is really in a place to say which is a valid signature on a key and which is spam, other than the key holder themselves! So, we can allow the key holder to update their own keyring and update it. They'd edit the public key they want to upload with `gpg --edit-key` and the `delsig` command, then upload it clearsigned to the keyserver with something like:
 
 ```
-To: bob@example.com
-Subject: Please confirm your OpenPGP public key at keys.hockeypuck.io.
-
-Hi,
-You're receiving this email because you have signed Alice <alice@example.com>'s OpenPGP public key with your key (fingerprint 0xa5a57f7f...), which was recently uploaded to the keyserver at https://keys.hockeypuck.io.
-
-Unfortunately, Alice <alice@example.com>'s key contained a large number of signatures, some of which may have been generated by an attacker trying to prevent the timely distribution of this key in your web-of-trust.
-
-To VERIFY your signature on this key and add it to this keyserver, please click the following link:
-
-https://keys.hockeypuck.io/keys/0xdeadbeef.../verifysig?sig=0xa5a57f7f...&token=eab28a25-27b1-4439-b47e-461ce4d6f78c
-
-To BLOCK your key so that it will not be listed on this keyserver in any form, you may click the following link instead:
-
-https://keys.hockeypuck.io/keys/0xa5a57f7f.../block?key=0xa5a57f7f...&token=eab28a25-27b1-4439-b47e-461ce4d6f78c
-
-Thanks,
-Your neighborhood friendly keyserver
-
-This message was automatically generated by a keyserver using the email address found in a publicly available key signature.
+$ gpg --export -a 6B787E5FB493FA4FD0095D106DEC2758ACD5A973 | gpg --clearsign | curl -X POST --data @/dev/stdin https://keys.hockeypuck.io/pks/add
 ```
-
-Once a signer has been verified on one graylisted key, they will not need to be graylisted on any other keys.
 
 # Design
 TODO
 
 # Out of scope
-TODO
+
+## Email notification / verification
+
+While the keyserver could be proactive and email the graylisted key holder by user ID, this has several problems:
+- Operational overhead of being able to send trusted mail from the keyserver.
+- Key holder may get emailed by a lot of keyservers. There'd be no coordination among them.
+- Key holder may not have an active email address, like a package signing key.
+
+## New web UIs or APIs for key management
+
+While one can imagine all sorts of neat solutions to allow users to "edit their key preferences" using OpenPGP encrypted emails or clearsigned messages to control them, this would need some serious market validation to be worth the effort. 
 
 # Security considerations
 TODO
