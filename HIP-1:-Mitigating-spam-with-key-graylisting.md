@@ -94,7 +94,7 @@ The thing is, signature distribution is _already_ being blocked by attackers in 
 
 # Compatibility
 
-Adding an optional `keysig` parameter to /pks/add should be backward compatible with existing keyservers. New keyservers can use it to authenticate key material. It should be safe for GnuPG to do this automatically when sending keys -- and much easier to implement and roll out than engineering new extensions into the OpenPGP spec.
+Adding an optional `keysig` parameter to /pks/add should be backward compatible with existing keyservers. New keyservers can use it to authenticate key material. It should be safe for GnuPG to do this automatically when sending keys.
 
 # Notes
 
