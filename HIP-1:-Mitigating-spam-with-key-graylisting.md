@@ -103,3 +103,5 @@ Adding an optional `keysig` parameter to /pks/add should be backward compatible 
 Tor project signing key has been targeted by spammers: http://pool.sks-keyservers.net:11371/pks/lookup?op=vindex&search=0xa3c4f0f979caa22cdba8f512ee8cbc9e886ddd89.
 
 During a backload, lots of recurring packets of this length: `WARN[131825] dropped packet                                length=300006 max=8192`.
+
+This key is > 1MB, but signatures appear to be legit when spot checking. No obvious vandalism. http://pool.sks-keyservers.net:11371/pks/lookup?op=vindex&search=0x7420df86bce15a458dce997639278da8109e6244
