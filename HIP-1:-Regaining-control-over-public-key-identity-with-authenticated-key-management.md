@@ -1,4 +1,4 @@
-This comes out of thinking about #79. Hostile key material can be blocked now, but at a cost -- we could potentially exclude legitimate updates to keys that have been spammed, and that could be harmful to the WoT.
+This comes out of thinking about #79. Hostile key material can be blocked now, but at a cost -- we could potentially exclude legitimate updates to keys that have been spammed, and that could be harmful to the web of trust (WoT).
 
 # Motivation
 
@@ -8,18 +8,18 @@ Once a key grows beyond a reasonable size (1MB is probably a sensible limit), it
 
 PGP lacks _objective_ mutual authentication. Keyservers are not intended to guarantee or certify the authenticity of a key for any particular purpose -- instead, they merely relay key content. The one job a keyserver has to do, is to make sure that new signatures are available to all who might want to communicate with the key's owner, or verify the authenticity of that key's signatures.
 
-Ultimately it should be the responsibility of the OpenPGP _user_ to decide which key signatures they want to trust and advertise in their own WoT. Anyone can create keys purporting to be anyone, and upload their keys to a keyserver. Because of this rootless nature, there is no objective means of authenticating keys in the global pool of OpenPGP keyservers. Troublemakers have exploited this property and attacked the global keyserver network in the following ways:
+Ultimately it should be the responsibility of the key owner to decide which key signatures they want to trust and advertise in their WoT. Anyone can create keys purporting to be anyone, and upload their keys to a keyserver. Because of this rootless nature, there is no objective means of authenticating keys in the global pool of OpenPGP keyservers. Troublemakers have exploited this property and attacked the global keyserver network in the following ways:
 - Submitting keys with a large number of small attestations, which appear to have been made by automatically generated unique signing keys. Some of these are quite weak (making it computationally easier to generate them) but some use modern fast secure algorithms like EdDSA.
 - Adding a large number of these small attestations to keys that appear to be legitimate OpenPGP users.
 - Adding large sized signatures to generated or existing keys.
 
-This has resulted in a partial DoS attack of the global keyserver pool. Keys with a sufficiently large amount of attestations can waste resources on a keyserver, cause it to run out of memory and crash, and generally increase the operating and maintenance costs.
+This is effectively a denial-of-service (DoS) attack on the global keyserver pool and the users served by it. Keys with a sufficiently large amount of attestations can waste resources on a keyserver, cause it to run out of memory and crash, and generally increase the operating and maintenance costs.
 
 ## Limiting key size
 
-This issue can be mitigated for keyserver operators by limiting the amount of content allowed per key, as was done in #85.
+The DoS problem can be mitigated for the keyserver operators by limiting the amount of content allowed per key, as was done in #85. This prevents keys from wasting server resources, and significantly reduces the amount of memory required to operate a Hockeypuck keyserver.
 
-However, this still leaves WoT users still exposed to a DoS.
+However, this still leaves WoT users still exposed.
 
 There still remains a problem where an attacker only needs to add enough garbage signatures to a key to get any further updates rejected by keyservers, by incrementally inflating over the keyserver's size limit. At that point, no further attestations on that key will be accepted. This could be used to block communications with the target key, or compromise security, since revocations could be blocked as well.
 
@@ -87,9 +87,11 @@ A then relays the same HTTP request to B, C, and D with a `peers` directive, a s
 
 `POST /pks/add keytext=...&keysig=...&replace=true&peers=A,B,C,D`
 
-B, C, and D may further relay the request to their peers. Of course, they'll skip the peers already in the set. So B might relay to E, F, G:
+B, C, and D may further relay the request to their peers. They'll skip themselves and the other peers already in the `peers` set. So B might relay to E, F, G:
 
 `POST /pks/add keytext=...&keysig=...&replace=true&peers=A,B,C,D,E,F,G`
+
+A keyserver may decide to ignore these relay requests past a certain length, requests from unknown peers, etc.
 
 ## The right to be forgotten
 
@@ -99,29 +101,41 @@ User makes a similar signed HTTP request:
 
 `POST /pks/delete nonce=...&noncesig=...`
 
-The nonce is a randomly generated string of the client's choosing. The noncesig is a detached gpg signature of that nonce. When verified, the keyserver deletes the signing key fingerprint from its database, and relays the request to its peers:
+The nonce is a randomly generated string of the client's choosing. The noncesig is a detached gpg signature of that nonce.
 
-`POST /pks/delete nonce=...&noncesig=...`
+A POST method is used rather than DELETE for compatibility. While DELETE technically allows for a request body, some HTTP middleware such as reverse-proxies may not.
+
+When verified, the keyserver deletes the signing key fingerprint from its database, and relays the request to its peers:
+
+`POST /pks/delete nonce=...&noncesig=...&peers=A,B,C,D`
 
 # Out of scope
 
-## Guaranteed consistency among keyservers
+## Consistency among keyservers
 
-Individual keyserver operators are responsible for the necessary cooperation to enable this feature. If they do not, it has no effect, and this leaves certain keys open to denial-of-service attacks on those keyservers.
+The ability for key owners to manage their keys across keyservers depends on the cooperation of the individual keyserver operators to deploy these features. Some may not cooperate. However, over time, the ones that do, will likely better serve their users by mitigating the issues outlined above.
 
 ## Compliance with GDPR
 
-While authenticated key management may be useful to a keyserver operator needing to comply with GDPR, corporate policy or other regulations, there is of course no guarantee (or of fitness for any other purpose) under the terms of the AGPL.
+While authenticated key management may be useful to a keyserver operator needing to comply with GDPR, corporate policy or other regulations, there is of course no guarantee of this (or of fitness for any other purpose) under the terms of the AGPL.
 
 # Security considerations
 
+## DoS on signature verifications
+
+An attacker could potentially flood a keyserver with generated authenticated requests, just to consume CPU resources. Some public key algorithms may require more cycles to verify signatures than others. This is just a hypothetical risk; it hasn't been quantified or benchmarked.
+
+Fortunately, these type of requests should be low frequency per key/user IP address, and are not time-critical, so they may be rate-limited. Keyserver peers may be partitioned into a separate rate limited group to distinguish between misbehaving users and server peers.
+
+## Replaying authenticated requests
+
 Keyservers could potentially revert key material to a prior version by replaying old authenticated replace requests -- blocking a revocation, for example. They could also delete a key that was re-uploaded at a later time.
 
-The author does not consider this to be a valid threat because reverting to an old backup would have the same effect. Operators can do what they want and OpenPGP keyservers do not make strong consistency guarantees -- for that you want a blockchain.
+The author does not consider this to be a valid threat because reverting to an old backup would have the same effect. Operators can do what they want and OpenPGP keyservers do not make strong consistency guarantees -- for that you probably want a blockchain.
 
 # Compatibility
 
-Adding optional `keysig` and `replace` parameters to /pks/add should be backward compatible with existing keyservers. New keyservers can use it to authenticate key replacement. It should be safe, and would be advisable, for GnuPG to do this automatically when sending keys.
+Adding optional `keysig` and `replace` parameters to /pks/add, and a new /pks/delete endpoint should be backward compatible with existing keyservers. New keyservers can use it to authenticate key replacement. It should be safe, and would be advisable, for GnuPG to do this automatically when sending keys.
 
 # Notes
 
