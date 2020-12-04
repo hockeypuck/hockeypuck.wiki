@@ -23,9 +23,15 @@ However, this still leaves WoT users still exposed to a DoS.
 
 There still remains a problem where an attacker only needs to add enough garbage signatures to a key to get any further updates rejected by keyservers, by incrementally inflating over the keyserver's size limit. At that point, no further attestations on that key will be accepted. This could be used to block communications with the target key, or compromise security, since revocations could be blocked as well.
 
+## GDPR and the Right to be Forgotten
+
+GDPR gives EU citizens the "right to be forgotten", which apparently means an individual can request that an entity remove all digital records they have of said person. Whether this is a privacy win or a new form of censorship is beside the point, keyserver operators in some jurisdictions are subject to it, and it's a commonly requested feature. 
+
+Using an authenticated request, users could perform this self-deletion themselves.
+
 ## Putting the key owner back in control
 
-This can all be mitigated by authenticating the uploaded key material to the owner -- the holder of the private key. This proposal introduces a backward-compatible extension to the HTTP Keyserver Protocol (HKP) that would allow key owners to determine the content of their public key material on the keyservers which implement it.
+This can all be mitigated by authenticating requests to the owner -- the holder of the private key. This proposal introduces a backward-compatible extension to the HTTP Keyserver Protocol (HKP) that would allow key owners to determine the content of their public key material on the keyservers which implement it.
 
 # Examples of interactions
 
