@@ -1,4 +1,4 @@
-This comes out of thinking about #79. Hostile key material can be blocked now, but at a cost -- we could potentially exclude legitimate updates to keys that have been spammed, and that could be harmful to the web of trust (WoT).
+_Note: This comes out of thinking about #79, and is partially implemented in #89._
 
 # Motivation
 
@@ -67,31 +67,8 @@ gpg --detach-sign -a <$keytext >$keysig
 curl -i -v \
         --data-urlencode keytext@$keytext \
         --data-urlencode keysig@$keysig \
-        --data-urlencode replace=true \
-        $2/pks/add
+        $2/pks/replace
 ```
-
-## Keyserver peers
-
-Keyserver pools should already coordinate on the maximum allowed key length to mitigate spam consistently and reconcile efficiently.
-
-When a peering keyserver receives an authenticated key replacement request, it may relay the authenticated key replacement to its peers via HTTP. This will reset the key contents across the pool.
-
-For example, keyserver host A is peering with recon hosts B, C, and D. 
-
-Alice makes an authenticated replace request to A:
-
-`POST /pks/add keytext=...&keysig=...&replace=true`
-
-A then relays the same HTTP request to B, C, and D with a `peers` directive, a set enumerating the source and targets of the relayed request.
-
-`POST /pks/add keytext=...&keysig=...&replace=true&peers=A,B,C,D`
-
-B, C, and D may further relay the request to their peers. They'll skip themselves and the other peers already in the `peers` set. So B might relay to E, F, G:
-
-`POST /pks/add keytext=...&keysig=...&replace=true&peers=A,B,C,D,E,F,G`
-
-A keyserver may decide to ignore these relay requests past a certain length, requests from unknown peers, etc.
 
 ## The right to be forgotten
 
@@ -99,15 +76,33 @@ While the global pool of keyservers operates across many jurisdictions, keyserve
 
 User makes a similar signed HTTP request:
 
-`POST /pks/delete nonce=...&noncesig=...`
+`POST /pks/delete keytext=...&keysig=...`
 
 The nonce is a randomly generated string of the client's choosing. The noncesig is a detached gpg signature of that nonce.
 
 A POST method is used rather than DELETE for compatibility. While DELETE technically allows for a request body, some HTTP middleware such as reverse-proxies may not.
 
-When verified, the keyserver deletes the signing key fingerprint from its database, and relays the request to its peers:
+When verified, the keyserver deletes the signing key fingerprint from its database.
 
-`POST /pks/delete nonce=...&noncesig=...&peers=A,B,C,D`
+## Distribution among keyservers
+
+When a peering keyserver receives an authenticated key replacement request, it could relay the authenticated key replacement request to its peers via HTTP. This will reset the key contents across the pool.
+
+For example, keyserver host A is peering with recon hosts B, C, and D.
+
+Alice makes an authenticated replace request to A:
+
+`POST /pks/replace keytext=...&keysig=...`
+
+A then relays the same HTTP request to B, C, and D with a `peers` directive, a set enumerating the source and targets of the relayed request.
+
+`POST /pks/add keytext=...&keysig=...&peers=A,B,C,D`
+
+B, C, and D may further relay the request to their peers. They'll skip themselves and the other peers already in the `peers` set. So B might relay to E, F, G:
+
+`POST /pks/replace keytext=...&keysig=...&peers=A,B,C,D,E,F,G`
+
+A keyserver may decide to ignore these relay requests past a certain length, requests from unknown peers, etc.
 
 # Out of scope
 
@@ -118,6 +113,16 @@ The ability for key owners to manage their keys across keyservers depends on the
 ## Compliance with GDPR
 
 While authenticated key management may be useful to a keyserver operator needing to comply with GDPR, corporate policy or other regulations, there is of course no guarantee of this (or of fitness for any other purpose) under the terms of the AGPL.
+
+## Guaranteed delivery of relayed requests
+
+Relaying replace or delete requests may be made by keyservers with best effort. There is no guaranteed delivery, though a keyserver might implement a backoff retry strategy that yields good empirical results.
+
+## OpenPGP signature certification features
+
+There are some features being proposed that would allow third-party signatures to be signed by the key owner. The keyserver could use these signatures to possibly add weight or precedence to signatures. Ideally, all signatures would become certified by default (and automatically migrated to certified), and then keyservers could drop uncertified third-party signatures.
+
+Hockeypuck could certainly add support for this, if the go.crypto implementation of OpenPGP, or ProtonMail's fork of it were to support it. It would also need a critical mass of adoption to realize benefits.
 
 # Security considerations
 
@@ -135,7 +140,7 @@ The author does not consider this to be a valid threat because reverting to an o
 
 # Compatibility
 
-Adding optional `keysig` and `replace` parameters to /pks/add, and a new /pks/delete endpoint should be backward compatible with existing keyservers. New keyservers can use it to authenticate key replacement. It should be safe, and would be advisable, for GnuPG to do this automatically when sending keys.
+Adding new /pks/replace and /pks/delete endpoints does not conflict with existing keyservers. New keyservers can use it to authenticate key replacement. Clients can regard a 404 response as a legacy keyserver that does not support authenticated key management.
 
 # Notes
 
