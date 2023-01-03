@@ -19,13 +19,13 @@ The v2 pseudohash will consist of the primary key's long-id (64 bits), the prima
 
 Recon proceeds as usual, except using the 257-bit finite field previously defined in the Conflux code. The recovery routine can then deduplicate queries containing the same long-id and request them directly via HKP, or else perform hashqueries with the 256-bit pseudohash.
 
-In the above argument, revocation signatures are treated as self-signatures.
+In the above argument, first-party revocation signatures are treated as self-signatures.
 
 # Out of scope
 
 This proposal is orthogonal to first-party attested third-party certifications (1pa3pc) as described in rfc4880bis and implemented in some client software. 1pa3pc packets would be treated as self-sigs under the above scheme, and are therefore compatible, however some of the advantages of 1pa3pc can be obtained with v2 recon alone, as third-party sigs will not readily propagate.
 
-Updates to the merge strategy and treatment of revocations are treated in HIP 3 and HIP 4 respectively, however it is recommended that all three be taken together for maximum effect.
+Updates to the merge strategy and treatment of revocations are treated in [HIP 3](HIP 3: Timestamp aware merge strategy) and [HIP 4](HIP 4: Third party revocation sig distribution) respectively, however it is recommended that all three be taken together for maximum effect.
 
 # Security considerations
 
@@ -37,6 +37,6 @@ Note that restricting the distribution of third-party sigs may also restrict the
 
 Recon-as-client can detect the protocol version number of the server at connection time and support SKS v1.1.6 or v2 as appropriate for the peer server. Since bidirectional peering is the established norm, this will allow for backwards compatibility with peers that only support SKS v1.1.6, even if those peers will refuse to connect to a server that advertises v2.
 
-Only changes that involve a new self-signature will be visible to v2 recon, however this encompasses the vast majority of meaningful use cases (expiry, revocation, updates to IDs and subkeys). The only significant use case that does not require a new self-sig is the attachment of a third-party sig - however this lack of support can be considered a feature as it will slow down the propagation of key poisoning attacks. Note that third-party sigs will eventually propagate, but only after a new self-sig is attached.
+Only changes that involve a new self-signature will be visible to v2 recon, however this encompasses the vast majority of meaningful use cases (expiry, revocation, updates to IDs and subkeys). The only significant use case that does not require a new self-sig is the attachment of a third-party sig - however this lack of support can be considered a feature as it will slow down the propagation of key poisoning attacks. Note that third-party sigs will still propagate, but only after a new self-sig is attached.
 
 See HIP 3 and HIP 4 for further proposals to better handle third-party signatures.
