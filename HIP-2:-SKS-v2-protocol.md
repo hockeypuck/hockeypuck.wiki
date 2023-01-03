@@ -7,13 +7,13 @@ The current SKS protocol (v1.1.6) has many issues, including:
 * It is prone to DoS attacks such as spam third-party signatures
 * Non-semantic changes such as reordering and invalid packets can cause sync failure
 
-Modifications to the SKS protocol have been discussed previously; this HIP is an attempt to lay out a concrete design based on those previous discussions.
+Modifications to the SKS protocol have been [discussed previously](https://lists.gnu.org/archive/html/sks-devel/2018-05/msg00055.html); this HIP is an attempt to lay out a concrete design based on those previous discussions.
 
 SKS v1.1.6 uses an MD5 hash of the entire public key bundle as the object identifier. This is efficient at detecting changes, but is overly sensitive. In particular, it detects non-semantic differences such as packet reordering and malformed packets, which can cause key update churn if peers do not treat such non-semantic information identically. It also cannot detect which end of a peering connection has new information, only that the objects differ - this makes the object recovery process inefficient because up to half of all recovery requests may be in the wrong direction and elicit no new information.
 
 # Design
 
-The proposed SKS v2 protocol uses a semantically-aware object identifier ("pseudohash"). This will eliminate many of the issues that arise from treating public keys as opaque blobs. A v2 semantic identifier will not be generated using an entire TPK, but from each self-signature contained within that TPK. This operates similarly to the "differential public key" proposed by me (@andrewgdotcom) previously, except that a TPK does not need to be deconstructed into DPKs at any point - a query for any of the v2 pseudohashes associated with a given key should return the full TPK.
+The proposed SKS v2 protocol uses a semantically-aware object identifier ("pseudohash"). This will eliminate many of the issues that arise from treating public keys as opaque blobs. A v2 semantic identifier will not be generated using an entire TPK, but from each self-signature contained within that TPK. This is conceptually similar to the [differential public key](https://github.com/hockeypuck/hockeypuck/issues/137#issuecomment-1004259778) proposed by me (@andrewgdotcom) previously, except that a TPK does not need to be deconstructed at any point - a query for any of the v2 pseudohashes associated with a given key should return the full TPK.
 
 The v2 pseudohash will consist of the primary key's long-id (64 bits), the primary key's type number (8 bits), the signature packet's type number (8 bits), the left 16 bits of the signed hash value (the hash-prefix), and the md5sum of the signature packet (160 bits) - for a total of 256 bits. Note that unhashed subpackets MUST be removed before calculating the packet md5sum, as they are not cryptographically significant.
 
@@ -25,11 +25,11 @@ In the above argument, first-party revocation signatures are treated as self-sig
 
 This proposal is orthogonal to first-party attested third-party certifications (1pa3pc) as described in rfc4880bis and implemented in some client software. 1pa3pc packets would be treated as self-sigs under the above scheme, and are therefore compatible, however some of the advantages of 1pa3pc can be obtained with v2 recon alone, as third-party sigs will not readily propagate.
 
-Updates to the merge strategy and treatment of revocations are treated in [HIP 3](HIP 3: Timestamp aware merge strategy) and [HIP 4](HIP 4: Third party revocation sig distribution) respectively, however it is recommended that all three be taken together for maximum effect.
+Updates to the merge strategy and treatment of revocations are treated in [HIP 3](https://github.com/hockeypuck/hockeypuck/wiki/HIP-3:-Timestamp-aware-merge-strategy) and [HIP 4](https://github.com/hockeypuck/hockeypuck/wiki/HIP-4:-Third-party-revocation-sig-distribution) respectively, however it is recommended that all three be taken together for maximum effect.
 
 # Security considerations
 
-Although long-ids and MD5 hashes are not considered cryptographically secure, their use in recon is not a concern. The long-id is merely a hint that certain recovery operations may be batched for improved performance - if too many keys are returned for a long-id query, the recovery client can fall back on a traditional hashquery. While MD5 collisions are a potential issue, the inclusion of the hash-prefix increases the effort, and adding spam self-signatures to a key is self-defeating. We assume that all keyserver implementations that support SKS v2 also validate self-sigs, and will not expose a cryptographically invalid signature packet to their peers.
+Although long-ids and MD5 hashes are not considered cryptographically secure, their use in recon is not a concern. The long-id is merely a hint that certain recovery operations may be deduplicated for improved performance - any errors or omissions should self-correct over subsequent recons. While MD5 collisions are a potential issue, the inclusion of the hash-prefix increases the effort, and adding spam self-signatures to a key is self-defeating. We assume that all keyserver implementations that support SKS v2 also validate self-sigs, and will not expose a cryptographically invalid signature packet to their peers.
 
 Note that restricting the distribution of third-party sigs may also restrict the distribution of revocations of those sigs, which is undesirable. See HIP 4 for a solution.
 
