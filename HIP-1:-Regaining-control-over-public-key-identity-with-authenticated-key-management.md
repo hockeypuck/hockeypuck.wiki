@@ -1,6 +1,4 @@
-`
-***
-`_Note: This comes out of thinking about #79, and is partially implemented in #89._
+_Note: This comes out of thinking about #79, and is partially implemented in #89._
 
 # Motivation
 
