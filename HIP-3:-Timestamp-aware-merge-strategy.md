@@ -1,3 +1,5 @@
+_See also [#136](https://github.com/hockeypuck/hockeypuck/issues/136)_
+
 # Motivation
 
 Currently, when a keyserver receives an updated version of a public key, the component packets are simply concatenated and deduplicated. This means that the size of a key can only ever grow, and it is not generally possible for even the key owner to remove unwanted third-party signatures, resulting in a DoS vector.
@@ -6,7 +8,7 @@ It is generally accepted that a key owner should be able to control the distribu
 
 # Examples of interactions
 
-A key owner can update their public key by adding a new self-signature. If they submit this updated key to a modified keyserver, only the third-party sigs on the submitted copy of the key will be retained. This preference propagates across all keyservers using the new merge strategy.
+A key owner can update their public key by adding a new self-signature. If they submit this updated key to a modified keyserver, only the third-party sigs on the submitted copy of the key will be retained. This preference will automatically propagate across all synchronising keyservers that implement the modified merge strategy.
 
 # Design
 
