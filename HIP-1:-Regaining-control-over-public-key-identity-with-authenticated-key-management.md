@@ -78,7 +78,7 @@ User makes a similar signed HTTP request:
 
 `POST /pks/delete keytext=...&keysig=...`
 
-The nonce is a randomly generated string of the client's choosing. The noncesig is a detached gpg signature of that nonce.
+The keytext is the (armored) key to be deleted. The keysig is a detached gpg signature over the keytext, made by itself.
 
 A POST method is used rather than DELETE for compatibility. While DELETE technically allows for a request body, some HTTP middleware such as reverse-proxies may not.
 
