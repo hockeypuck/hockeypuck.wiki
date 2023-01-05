@@ -1,6 +1,6 @@
-_Note: This comes out of thinking about #79, and is partially implemented in #89._
+_Note: This comes out of thinking about [#79](https://github.com/hockeypuck/hockeypuck/issues/79), and is partially implemented in [#89](https://github.com/hockeypuck/hockeypuck/issues/89)._
 
-_Discussion about issues arising can be found in #136._
+_Discussion about issues arising can be found in [#136](https://github.com/hockeypuck/hockeypuck/issues/136)._
 
 # Motivation
 
