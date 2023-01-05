@@ -93,15 +93,15 @@ For example, keyserver host A is peering with recon hosts B, C, and D.
 
 Alice makes an authenticated replace request to A:
 
-`POST /pks/replace keytext=...&keysig=...`
+`POST /pks/add keytext=...&keysig=...&replace=true`
 
 A then relays the same HTTP request to B, C, and D with a `peers` directive, a set enumerating the source and targets of the relayed request.
 
-`POST /pks/add keytext=...&keysig=...&peers=A,B,C,D`
+`POST /pks/add keytext=...&keysig=...&replace=true&peers=A,B,C,D`
 
 B, C, and D may further relay the request to their peers. They'll skip themselves and the other peers already in the `peers` set. So B might relay to E, F, G:
 
-`POST /pks/replace keytext=...&keysig=...&peers=A,B,C,D,E,F,G`
+`POST /pks/add keytext=...&keysig=...&replace=true&peers=A,B,C,D,E,F,G`
 
 A keyserver may decide to ignore these relay requests past a certain length, requests from unknown peers, etc.
 
