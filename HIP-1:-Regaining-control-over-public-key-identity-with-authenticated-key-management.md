@@ -67,7 +67,8 @@ gpg --detach-sign -a <$keytext >$keysig
 curl -i -v \
         --data-urlencode keytext@$keytext \
         --data-urlencode keysig@$keysig \
-        $2/pks/replace
+        --data-urlencode replace=true \
+        $2/pks/add
 ```
 
 ## The right to be forgotten
@@ -84,7 +85,7 @@ A POST method is used rather than DELETE for compatibility. While DELETE technic
 
 When verified, the keyserver deletes the signing key fingerprint from its database.
 
-## Distribution among keyservers
+## Distribution among keyservers (Not yet implemented)
 
 When a peering keyserver receives an authenticated key replacement request, it could relay the authenticated key replacement request to its peers via HTTP. This will reset the key contents across the pool.
 
