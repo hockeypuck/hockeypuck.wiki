@@ -1,5 +1,7 @@
 _Note: This comes out of thinking about #79, and is partially implemented in #89._
 
+_Discussion about issues arising can be found in #136._
+
 # Motivation
 
 ## Summary of the key spam problem
