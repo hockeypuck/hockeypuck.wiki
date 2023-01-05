@@ -71,11 +71,13 @@ curl -i -v \
         $2/pks/add
 ```
 
+The keytext is the preferred (armored) key material. The keysig is a detached gpg signature over the keytext, made by itself.
+
 ## The right to be forgotten
 
-While the global pool of keyservers operates across many jurisdictions, keyserver operators subject to GDPR may find authenticated key management to be useful to allow users to exercise their right to be forgotten. How this could work:
+While the global pool of keyservers operates across many jurisdictions, keyserver operators subject to GDPR may find authenticated key management to be useful to allow users to exercise their right to be forgotten.
 
-User makes a similar signed HTTP request:
+User makes a signed HTTP request in a similar format to the replace procedure above, but using the `/pks/delete` endpoint:
 
 `POST /pks/delete keytext=...&keysig=...`
 
@@ -141,9 +143,13 @@ The author does not consider this to be a valid threat because reverting to an o
 
 # Compatibility
 
-Adding new /pks/replace and /pks/delete endpoints does not conflict with existing keyservers. New keyservers can use it to authenticate key replacement. Clients can regard a 404 response as a legacy keyserver that does not support authenticated key management.
+Adding new endpoints and optional request parameters does not conflict with existing keyservers. New keyservers can use it to authenticate key replacement. Clients can regard a 404 response as a legacy keyserver that does not support authenticated key management.
 
 # Notes
+
+## Futility of incomplete implementation
+
+Deletion of key material does not prevent it from being re-added in the future. This will happen very quickly through keyserver sync. Without global support of authenticated distribution, or the automatic addition of deleted keys to the blacklist, deleted keys will simply reappear. [ABG]
 
 ## Empirical observations of spam attacks
  
