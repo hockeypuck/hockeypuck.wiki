@@ -18,7 +18,9 @@ The keyserver merge strategy is changed to the following:
 1. If the timestamps are identical, no further processing is performed and the version of the key currently on disk is retained.
 1. If the timestamps differ, the key with the older latest-timestamp is stripped of all its third-party sigs, after which the keys are merged.
 
-If a primary-key revocation signature exists, it is treated as more recent than any other self-signature. This is necessary so that escrowed revocations propagate as expected.
+If a direct revocation signature exists on the primary key, it is treated as more recent than any other self-signature. This is necessary so that escrowed revocations propagate as expected.
+
+If a direct revocation signature gives "User ID no longer valid" (0x20) as its reason for revocation, then _all_ User IDs, User Attributes, and signatures over them (both first and third party) MUST be deleted from disk (subkeys and sbinds MAY (SHOULD?) be retained so that searches for subkey fingerprints will return the direct revocation). This provides an alternative RTBF implementation that a) does not suffer from replay and cross-protocol attacks, and b) does not require a novel update propagation method.
 
 # Out of scope
 
@@ -34,5 +36,4 @@ Note that restricting the distribution of third-party sigs may also restrict the
 
 This will result in failure to recon completely with keyservers using a different merge strategy. It will therefore break compatibility with SKS and older versions of Hockeypuck. However, it should be noted that there is in principle no solution to the sig-spam problem that does not involve a breaking change of similar impact.
 
-If implemented in combination with [HIP 2](https://github.com/hockeypuck/hockeypuck/wiki/HIP-2:-SKS-v2-protocol), the above should effectively eliminate third-party sig spam.
-
+If implemented in combination with [HIP 2](https://github.com/hockeypuck/hockeypuck/wiki/HIP-2:-SKS-v2-protocol), the above should effectively eliminate third-party sig spam, and render [HIP 1](https://github.com/hockeypuck/hockeypuck/wiki/HIP-1:-Regaining-control-over-public-key-identity-with-authenticated-key-management) obsolete.
