@@ -26,6 +26,8 @@ A robust selective deletion would require an opaque reference to the User ID (sa
 
 If the user were to lose her private key material, she would no longer be able to generate a revocation signature (either deleting or non-deleting). To guard against this, it should be recommended that users generate a deleting-revocation signature at key generation time.
 
+To better guard against unintended deletion, we could use a novel "Reason for revocation" value instead of "User ID no longer valid", however this would require specific client support, and an update to the standard.
+
 # Compatibility
 
 This will result in failure to recon completely with keyservers that do not support HIP 5. It will therefore break compatibility with sks-keyserver and older versions of Hockeypuck. However, it should be noted that there is in principle no solution to PI deletion that does not involve a breaking change of similar impact.
