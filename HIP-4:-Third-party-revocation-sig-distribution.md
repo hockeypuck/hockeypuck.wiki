@@ -30,4 +30,4 @@ None known.
 
 This may need changes to client software in order to work correctly; not all client software will expect to receive revocations made *by* the requested key.
 
-This removes a potential abuse vector introduced by HIP 3.
+This removes a potential abuse vector introduced by HIP 3 and 1pa3pc.
