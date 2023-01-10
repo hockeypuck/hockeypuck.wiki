@@ -24,7 +24,7 @@ A robust selective deletion would require an opaque reference to the User ID (sa
 
 # Security considerations
 
-None known at this time.
+If the user were to lose her private key material, she would no longer be able to generate a revocation signature (either deleting or non-deleting). To guard against this, it should be recommended that users generate a deleting-revocation signature at key generation time.
 
 # Compatibility
 
