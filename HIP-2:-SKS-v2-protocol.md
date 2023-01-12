@@ -7,7 +7,7 @@ The current SKS protocol (v1.1.6) has many issues, including:
 * It is prone to DoS attacks such as spam third-party signatures
 * Non-semantic changes such as reordering and invalid packets can cause sync failure
 
-Modifications to the SKS protocol have been [discussed previously](https://lists.gnu.org/archive/html/sks-devel/2018-05/msg00055.html); this HIP is an attempt to lay out a concrete design based on those previous discussions.
+Modifications to the SKS protocol have been [discussed previously](https://lists.gnu.org/archive/html/sks-devel/2018-05/msg00055.html); this HIP is an attempt to lay out a concrete design based on an [earlier comment](https://github.com/hockeypuck/hockeypuck/issues/137#issuecomment-1004259778) on #137.
 
 SKS v1.1.6 uses an MD5 hash of the entire public key bundle as the object identifier. This is efficient at detecting changes, but is overly sensitive. In particular, it detects non-semantic differences such as packet reordering and malformed packets, which can cause key update churn if peers do not treat such non-semantic information identically. It also cannot detect which end of a peering connection has new information, only that the objects differ - this makes the object recovery process inefficient because up to half of all recovery requests may be in the wrong direction and elicit no new information.
 
