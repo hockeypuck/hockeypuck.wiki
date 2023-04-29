@@ -35,3 +35,5 @@ Restricting the distribution of third-party sigs may also restrict the distribut
 This will result in failure to recon completely with keyservers using a different merge strategy. It will therefore break compatibility with sks-keyserver and older versions of Hockeypuck. However, it should be noted that there is in principle no solution to the sig-spam problem that does not involve a breaking change of similar impact.
 
 If implemented in combination with [HIP 2](https://github.com/hockeypuck/hockeypuck/wiki/HIP-2:-SKS-v2-protocol), the above should effectively eliminate third-party sig spam, and if [HIP 5](https://github.com/hockeypuck/hockeypuck/wiki/HIP-5:-Reliable-personal-data-deletion-using-self-signatures) were also implemented, [HIP 1](https://github.com/hockeypuck/hockeypuck/wiki/HIP-1:-Regaining-control-over-public-key-identity-with-authenticated-key-management) would be obsolete.
+
+See also http://ru.iiec.unam.mx/5728/1/goodit.pdf
