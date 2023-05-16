@@ -40,4 +40,4 @@ Recon-as-client can detect the protocol version number of the server at connecti
 Only changes that involve a new self-signature will be visible to v2 recon, however this encompasses the vast majority of meaningful use cases (expiry, revocation, updates to IDs and subkeys). The only significant use case that does not require a new self-sig is the attachment of a third-party sig - however this lack of support can be considered a feature as it will slow down the propagation of key poisoning attacks. Note that third-party sigs will still propagate, but only after a new self-sig is attached.
 
 See HIP 3 and HIP 4 for further proposals to better handle third-party signatures.
-See also #246.
+See also [#246](https://github.com/hockeypuck/hockeypuck/issues/246).
