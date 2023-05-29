@@ -33,3 +33,5 @@ To better guard against unintended deletion, we could use a novel "Reason for re
 # Compatibility
 
 This will result in failure to recon completely with keyservers that do not support HIP 5. It will therefore break compatibility with sks-keyserver and older versions of Hockeypuck. However, it should be noted that there is in principle no solution to RTBF that does not involve a breaking change of similar impact.
+
+See also https://gitlab.com/dkg/draft-openpgp-abuse-resistant-keystore/-/issues/2
