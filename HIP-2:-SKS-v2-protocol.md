@@ -15,17 +15,24 @@ SKS v1.1.6 uses an MD5 hash of the entire public key bundle as the object identi
 
 The proposed SKS v2 protocol creates a semantically-aware object identifier by annotating a digest with unhashed metadata. This will eliminate many of the issues that arise from treating public keys as opaque blobs. v2 annotated hashes will not be generated from TPKs, but from individual self-signature packets. This is conceptually similar to the [differential public key](https://github.com/hockeypuck/hockeypuck/issues/137#issuecomment-1004259778) proposed previously, except that a TPK does not need to be deconstructed into separate DPKs at any point - annotated hashes are just identifiers, and a query for any of the v2 hashes associated with a given key should return the full TPK.
 
-The v2 annotated hash will consist of:
+The v2 annotated hash will be 256 bits long, consisting of:
 
-* the primary key's long-id (64 bits)
-* the signed-over packet's type (8 bits)
-* the signature packet's type (8 bits)
-* the leftmost octets of the signed digest (16 bits)
-* the SHA1 hash of the signature packet, omitting the unhashed area (160 bits)
+* the most significant eight octets of the primary key's fingerprint (64 bits)
+* the most significant two octets of the signed digest (16 bits)
+* the signature type (8 bits)
+* one octet of flags (8 bits)
+* the SHA1 hash of the signature packet, with a zero length unhashed area (160 bits)
 
-This comes to a total of 256 bits. Note that unhashed subpackets MUST be removed before calculating the packet md5sum, as they are not cryptographically significant.
+The high bits of the flags octet indicate the following if set:
 
-Recon proceeds as usual, except using the 257-bit finite field previously defined in the Conflux code. The inclusion of the long-id, packet types, and hash-prefix allows clients to limit the number of recovery requests they make, via deduplication or filtering (e.g. dropping all User Attributes).
+* bit 7: v3 sbind over v4 key material
+* bit 6: certification sig over UAT packet
+* bit 5: reserved
+* bit 4: reserved
+
+The remaining low bits contain the version of the primary key.
+
+V2 recon then uses the 257-bit finite field previously defined in the Conflux code. The inclusion of the primary key fingerprint prefix, hash prefix and signature metadata allows clients to limit the number of recovery requests they make, via deduplication or filtering (e.g. dropping all User Attributes).
 
 In the above argument, first-party revocation signatures are treated as self-signatures.
 
@@ -37,7 +44,7 @@ Updates to the merge strategy and treatment of revocations are treated in [HIP 3
 
 # Security considerations
 
-Although long-ids and SHA1 digests are not considered cryptographically secure, their use in recon is not a concern. The long-id is merely a hint that certain recovery operations may be deduplicated for improved performance. We assume that all keyserver implementations that support SKS v2 also validate self-sigs, and will not expose a cryptographically invalid signature packet to their peers. The creation of a valid signature packet that collides in three separate ways (SHA1 digest of the signature packet, long-id of the primary key, and quick-hash digest of the combined primary and signature packets) is implausible. 
+Although MD5 digests are not considered cryptographically secure, their use in recon is not a concern. We assume that all keyserver implementations that support SKS v2 also validate self-sigs, and will not expose a cryptographically invalid signature packet to their peers. It is unlikely that any digest collision would also form a valid self-signature.
 
 Note that restricting the distribution of third-party sigs may also restrict the distribution of revocations of those sigs, which is undesirable. See HIP 4 for a solution.
 
