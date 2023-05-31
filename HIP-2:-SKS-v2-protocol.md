@@ -18,21 +18,21 @@ The proposed SKS v2 protocol creates a semantically-aware object identifier by a
 The v2 annotated hash will be 256 bits long, consisting of:
 
 * the most significant eight octets of the primary key's fingerprint (64 bits)
+* one version/flags octet (8 bits)
+* one signature type octet (8 bits)
 * the most significant two octets of the signed digest (16 bits)
-* the signature type (8 bits)
-* one octet of flags (8 bits)
 * the SHA1 hash of the signature packet, with a zero length unhashed area (160 bits)
 
-The high bits of the flags octet indicate the following if set:
+The low four bits of the version/flags octet indicate the signature version.
 
-* bit 7: v3 sbind over v4 key material
-* bit 6: certification sig over UAT packet
+In most cases, the signature type and version uniquely identify the packet tags and versions associated with the signature. The high bits of the version/flags octet are used to resolve any remaining uncertainty:
+
+* bit 7: if set, the signature is a v3 sig made by a v4 key
+* bit 6: if set, the signature is over a UAT packet
 * bit 5: reserved
 * bit 4: reserved
 
-The remaining low bits contain the version of the primary key.
-
-V2 recon then uses the 257-bit finite field previously defined in the Conflux code. The inclusion of the primary key fingerprint prefix, hash prefix and signature metadata allows clients to limit the number of recovery requests they make, via deduplication or filtering (e.g. dropping all User Attributes).
+V2 recon then uses the 257-bit finite field already defined in the Conflux code. The inclusion of the primary key fingerprint prefix, hash prefix and signature metadata allows clients to limit the number of recovery requests they make, via deduplication or filtering (e.g. dropping support for v3 keys).
 
 In the above argument, first-party revocation signatures are treated as self-signatures.
 
