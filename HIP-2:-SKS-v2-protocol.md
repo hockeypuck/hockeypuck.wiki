@@ -44,7 +44,7 @@ Updates to the merge strategy and treatment of revocations are treated in [HIP 3
 
 # Security considerations
 
-Although MD5 digests are not considered cryptographically secure, their use in recon is not a concern. We assume that all keyserver implementations that support SKS v2 also validate self-sigs, and will not expose a cryptographically invalid signature packet to their peers. It is unlikely that any digest collision would also form a valid self-signature.
+Although SHA1 digests are not considered cryptographically secure, their use in recon is not a concern. We assume that all keyserver implementations that support SKS v2 also validate self-sigs, and will not expose a cryptographically invalid signature packet to their peers. It is unlikely that any digest collision would also form a valid self-signature.
 
 Note that restricting the distribution of third-party sigs may also restrict the distribution of revocations of those sigs, which is undesirable. See HIP 4 for a solution.
 
