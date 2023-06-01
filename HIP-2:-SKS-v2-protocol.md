@@ -15,17 +15,17 @@ SKS v1.1.6 uses an MD5 hash of the entire public key bundle as the object identi
 
 The proposed SKS v2 protocol creates a semantically-aware object identifier by annotating a digest with unhashed metadata. This will eliminate many of the issues that arise from treating public keys as opaque blobs. v2 annotated hashes will not be generated from TPKs, but from individual self-signature packets. This is conceptually similar to the [differential public key](https://github.com/hockeypuck/hockeypuck/issues/137#issuecomment-1004259778) proposed previously, except that a TPK does not need to be deconstructed into separate DPKs at any point - annotated hashes are just identifiers, and a query for any of the v2 hashes associated with a given key should return the full TPK.
 
-The v2 annotated hash will be 256 bits long, consisting of:
+The v2 annotated hash will be 256 bits long, consisting of the following fields:
 
-* the most significant eight octets of the primary key's fingerprint (64 bits)
+* the SHA1 hash of the signature packet, with a zero length unhashed area (160 bits)
 * one version/flags octet (8 bits)
 * one signature type octet (8 bits)
 * the most significant two octets of the signed digest (16 bits)
-* the SHA1 hash of the signature packet, with a zero length unhashed area (160 bits)
+* the most significant eight octets of the primary key's fingerprint (64 bits)
 
-The low four bits of the version/flags octet indicate the signature version.
+The field with the most entropy (the SHA1 hash) comes first, to preserve the efficiency of the prefix tree.
 
-In most cases, the signature type and version uniquely identify the packet tags and versions associated with the signature. The high bits of the version/flags octet are used to resolve any remaining uncertainty:
+The low four bits of the version/flags octet indicate the signature version. In most cases, the signature version and type uniquely identify the version and tag of the packets that were signed over. The high bits of the version/flags octet are used to resolve the ambiguous cases:
 
 * bit 7: if set, the signature is a v3 sig made by a v4 key
 * bit 6: if set, the signature is over a UAT packet
@@ -44,7 +44,7 @@ Updates to the merge strategy and treatment of revocations are treated in [HIP 3
 
 # Security considerations
 
-Although SHA1 digests are not considered cryptographically secure, their use in recon is not a concern. We assume that all keyserver implementations that support SKS v2 also validate self-sigs, and will not expose a cryptographically invalid signature packet to their peers. It is unlikely that any digest collision would also form a valid self-signature.
+Although SHA1 digests are not considered cryptographically secure, their use in recon is not a concern. If we require that all keyserver implementations that support SKS v2 also validate self-sigs, they should not expose a cryptographically invalid signature packet to their peers. This significantly constrains the preimage space available to an attacker, and a hash collision will only impact recon performance of the colliding keys, not their integrity.
 
 Note that restricting the distribution of third-party sigs may also restrict the distribution of revocations of those sigs, which is undesirable. See HIP 4 for a solution.
 
