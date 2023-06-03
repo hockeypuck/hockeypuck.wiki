@@ -15,7 +15,7 @@ SKS v1.1.6 uses an MD5 hash of the entire public key bundle as the object identi
 
 The proposed SKS v2 protocol creates a semantically-aware object identifier by annotating a digest with unhashed metadata. This will eliminate many of the issues that arise from treating public keys as opaque blobs. v2 annotated hashes will not be generated from TPKs, but from individual self-signature packets. This is conceptually similar to the [differential public key](https://github.com/hockeypuck/hockeypuck/issues/137#issuecomment-1004259778) proposed previously, except that a TPK does not need to be deconstructed into separate DPKs at any point - annotated hashes are just identifiers, and a query for any of the v2 hashes associated with a given key should return the full TPK.
 
-The v2 annotated hash will be 256 bits long, consisting of the following fields: (TBC)
+The v2 annotated hash will be 256 bits long, consisting of the following fields:
 
 * signature context (2 bits)
 * signature version (6 bits)
@@ -59,7 +59,5 @@ Only changes that involve a new self-signature will be visible to v2 recon, howe
 
 See HIP 3 and HIP 4 for further proposals to better handle third-party signatures.
 See also [#246](https://github.com/hockeypuck/hockeypuck/issues/246).
-
-Unlike other OpenPGP registries, there is no private use area defined for signature types - we have instead abused the existing assigned code points (0x10-0x13). This should not cause compatibility issues with other software because these code points only carry their modified meanings within the context of v2 recon, and the original signature type values can be extracted from the recovered signature packets.
 
 The maximum signature version supported is 63.
