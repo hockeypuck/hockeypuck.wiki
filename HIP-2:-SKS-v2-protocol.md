@@ -17,8 +17,8 @@ The proposed SKS v2 protocol creates a semantically-aware object identifier by a
 
 The v2 annotated hash will be 256 bits long, consisting of the following fields: (TBC)
 
-* signature context (4 bits)
-* signature version (4 bits)
+* signature context (2 bits)
+* signature version (6 bits)
 * signature type (8 bits)
 * the most significant eight octets of the primary key's fingerprint (64 bits)
 * the most significant two octets of the signed digest (16 bits)
@@ -31,7 +31,7 @@ In most cases, the signature version and type uniquely identify the version and 
 * 0x02 - signature is a direct revocation (signature type 0x30)
 * 0x03 - signature is a v3 sig made by a v4 key (signature type 0x18)
 
-All other context values are reserved. Third party signatures are not recorded in the ptree.
+Third party signatures are not recorded in the ptree.
 
 V2 recon then uses the 257-bit finite field already defined in the Conflux code. The inclusion of signature metadata allows clients to limit the number of recovery requests they make, via deduplication or filtering (e.g. dropping support for v3 keys).
 
@@ -62,4 +62,4 @@ See also [#246](https://github.com/hockeypuck/hockeypuck/issues/246).
 
 Unlike other OpenPGP registries, there is no private use area defined for signature types - we have instead abused the existing assigned code points (0x10-0x13). This should not cause compatibility issues with other software because these code points only carry their modified meanings within the context of v2 recon, and the original signature type values can be extracted from the recovered signature packets.
 
-The maximum signature version supported is 15.
+The maximum signature version supported is 63.
