@@ -15,29 +15,33 @@ SKS v1.1.6 uses an MD5 hash of the entire public key bundle as the object identi
 
 The proposed SKS v2 protocol creates a semantically-aware object identifier by annotating a digest with unhashed metadata. This will eliminate many of the issues that arise from treating public keys as opaque blobs. v2 annotated hashes will not be generated from TPKs, but from individual self-signature packets. This is conceptually similar to the [differential public key](https://github.com/hockeypuck/hockeypuck/issues/137#issuecomment-1004259778) proposed previously, except that a TPK does not need to be deconstructed into separate DPKs at any point - annotated hashes are just identifiers, and a query for any of the v2 hashes associated with a given key should return the full TPK.
 
-The v2 annotated hash will be 256 bits long, consisting of the following fields:
+The v2 annotated hash will be 256 bits long, constructed as follows:
 
+* signature version (2 bits)
 * signature context (2 bits)
-* signature version (6 bits)
-* signature type (8 bits)
-* the most significant eight octets of the primary key's fingerprint (64 bits)
-* the most significant two octets of the signed digest (16 bits)
-* the SHA1 hash of the signature packet, with a zero length unhashed area (160 bits)
+* least significant 124 bits of the primary key’s fingerprint
+* MD5 digest of the signature packet (128 bits)
 
-In most cases, the signature version and type uniquely identify the version and tag of the packets that were signed over. The signature context is used to resolve the remaining ambiguous cases:
+When taking the digest of the signature packet, the unhashed subpacket area must first be emptied and its length field set to zero.
 
-* 0x00 - all contexts not specified below
-* 0x01 - signature is a certification or revocation made over a User Attribute (signature types 0x10-0x13 and 0x30)
-* 0x02 - signature is a direct revocation (signature type 0x30)
-* 0x03 - signature is a v3 sig made by a v4 key (signature type 0x18)
+Only the least significant two bits of the signature version are included. This ensures that all version information of interest to a keyserver with restricted version support is contained in the first bit-quantum, at the expense of only being able to represent four consecutive signature versions (e.g. 3,4,5,6).
 
-Third party signatures are not recorded in the ptree.
+The signature context is indicated as follows:
 
-V2 recon then uses the 257-bit finite field already defined in the Conflux code. The inclusion of signature metadata allows clients to limit the number of recovery requests they make, via deduplication or filtering (e.g. dropping support for v3 keys).
+* 0: primary key
+* 1: subkey
+* 2: user ID
+* 3: user attribute
 
-## Performance considerations
+This ensures that all packet type information of interest to a keyserver that does not support user IDs and/or user attributes is contained in the second bit-quantum.
 
-A peer may improve performance by neglecting recon and/or recovery requests for signature types and versions that it does not support. This can be done by skipping branches of the ptree that are known to contain nothing of interest. The information most relevant to such a decision is therefore placed in the most significant bits of the annotated hash.
+V2 recon proceeds using the same algorithm as V1, with modifications:
+
+* The finite field is 257 bits long
+
+* A peer may improve recon performance by omitting branches of the ptree that are known to contain nothing of interest. (TBC: we may also need to define a response message to politely refuse such requests)
+
+* A peer acting as a client may improve recovery performance by deduplicating queries that appear to belong to the same primary key. A peer acting as a server may improve recovery performance by deduplicating entries in its response.
 
 # Out of scope
 
@@ -47,7 +51,7 @@ Updates to the merge strategy and treatment of revocations are treated in [HIP 3
 
 # Security considerations
 
-Although SHA1 digests are not considered cryptographically secure, their use in recon is not a concern. If we require that all keyserver implementations that support SKS v2 also validate self-sigs, they should not expose a cryptographically invalid signature packet to their peers. This significantly constrains the preimage space available to an attacker, and a hash collision will only impact recon performance of the colliding keys, not their integrity.
+The use of a deprecated digest algorithm in recon is not a concern. If we require that all keyserver implementations that support SKS v2 also validate self-sigs, they should not expose a cryptographically invalid signature packet to their peers. This significantly constrains the preimage space available to an attacker, and a hash collision will only impact recon performance of the colliding keys, not their integrity.
 
 Note that restricting the distribution of third-party sigs may also restrict the distribution of revocations of those sigs, which is undesirable. See HIP 4 for a solution.
 
@@ -59,5 +63,3 @@ Only changes that involve a new self-signature will be visible to v2 recon, howe
 
 See HIP 3 and HIP 4 for further proposals to better handle third-party signatures.
 See also [#246](https://github.com/hockeypuck/hockeypuck/issues/246).
-
-The maximum signature version supported is 63.
