@@ -19,8 +19,8 @@ The v2 annotated hash will be 256 bits long, constructed as follows:
 
 * signature version (2 bits)
 * signature context (2 bits)
-* least significant 124 bits of the primary key’s fingerprint
-* MD5 digest of the signature packet (128 bits)
+* least significant 124 bits of the MD5 digest of the signature packet
+* least significant 128 bits of the key fingerprint
 
 When taking the digest of the signature packet, the unhashed subpacket area must first be emptied and its length field set to zero.
 
