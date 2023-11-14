@@ -1,4 +1,4 @@
-_See also [#136](https://github.com/hockeypuck/hockeypuck/issues/136) and [$270](https://github.com/hockeypuck/hockeypuck/issues/270)_
+_See also [#136](https://github.com/hockeypuck/hockeypuck/issues/136) and [#270](https://github.com/hockeypuck/hockeypuck/issues/270)_
 
 # Motivation
 
