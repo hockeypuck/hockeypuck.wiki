@@ -24,7 +24,11 @@ Please see HIP 2 and HIP 3 for further discussion of third-party sig distributio
 
 # Security considerations
 
-None known.
+Verification of third-party sigs is not local, as it requires both TPKs. But without verification, it would be possible for a key to be flooded with fake revocation sigs purportedly made *by* that key, instead of *on* the key. This just moves the flooding problem around rather than solving it.
+
+Further, in the base scenario, we can test the quick-hash bytes to detect obvious errors without reference to the signer. If we distribute revocations with the signer instead, such quick-tests are not possible, which is a regression from current (v2.2) behaviour.
+
+We could specify attestations over the revocations in order to make them locally verifiable. IFF this took the form of an attestation sig over an embedded signature subpacket, this would have the added advantage of allowing revocations to be distributed in a grammatically-correct TPK instead of as a non-standard extension.
 
 # Compatibility
 
