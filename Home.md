@@ -2,6 +2,10 @@
 
 Hockeypuck 2.2 has been released.
 
+You can install it by cloning the repo from https://github.com/hockeypuck/hockeypuck and checking out the tag “2.2”. If you wish to track future patch releases, you should instead check out the branch `branch-2.2`. You should not deploy from the `master` branch in production.
+
+## Hockeypuck 2.2
+
 Hockeypuck 2.2 is a significant upgrade that includes the following changes:
 
 
