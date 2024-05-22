@@ -8,11 +8,11 @@ cp .env .env.bak
 echo "PGP_EXPORT=pgp_import" >> .env
 ./clean-sks-dump.bash
 ./create-sks-dump.bash
-docker-compose down
 mv .env.bak .env
 ```
 * Now upgrade:
 ```
+docker-compose down
 git pull && git checkout branch-2.2
 ./mksite.bash
 docker-compose build
