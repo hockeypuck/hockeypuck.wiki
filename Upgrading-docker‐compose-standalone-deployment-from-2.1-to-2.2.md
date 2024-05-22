@@ -22,4 +22,4 @@ docker-compose up -d
 ```
 docker-compose logs --tail=100 -f hockeypuck
 ```
-    You should see lots of warnings as it ingests and normalises the dump. This is normal.
+You should see lots of warnings as it ingests and normalises the dump. This is normal.
