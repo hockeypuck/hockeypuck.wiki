@@ -44,7 +44,7 @@ User control of their own keys will in future be primarily handled via self-sign
 
 ## Installation and upgrading
 
-You can install it by cloning the repo from https://github.com/hockeypuck/hockeypuck and checking out the tag “2.2”, then following the instructions in the `README.md` file. If you wish to track future patch releases, you should instead check out the branch `branch-2.2`. You should not deploy from the `master` branch in production.
+You can install it by cloning the repo from https://github.com/hockeypuck/hockeypuck and checking out the tag `2.2`, then following the instructions in the `README.md` file. If you wish to track future patch releases, you should instead check out the branch `branch-2.2`. You should not deploy from the `master` branch in production.
 
 BEWARE that while it is possible to upgrade from 2.1 to 2.2 in-place, it is RECOMMENDED to dump and restore into a clean install. This is because version 2.2 has stricter key validation policies (see below) and the best way to ensure your database is fully updated is to reload from a fresh dump. An in-place upgraded hockeypuck will eventually sync with its peers, but the process is inefficient due to the large number of changes involved.
 
