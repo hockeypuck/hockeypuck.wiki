@@ -16,7 +16,7 @@ docker-compose down
 docker volume rm standalone_pg_data
 docker volume rm standalone_hkp_data
 ```
-* Now upgrade and start back up:
+* Now upgrade and start up:
 ```
 git pull && git checkout branch-2.2
 ./mksite.bash
