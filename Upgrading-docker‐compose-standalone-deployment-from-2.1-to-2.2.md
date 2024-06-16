@@ -1,7 +1,7 @@
 The recommended method of upgrading from 2.1 to 2.2 is to dump and restore your database.
 If you are using the `docker-compose/standalone` deployment, this can be done by the following method.
 
-* First, dump your current database to the default import location: 
+* First, dump your current database to the default import location and shut down the service:
 ```
 cd contrib/docker-compose/standalone
 cp .env .env.bak
@@ -9,10 +9,15 @@ echo "PGP_EXPORT=pgp_import" >> .env
 ./clean-sks-dump.bash
 ./create-sks-dump.bash
 mv .env.bak .env
-```
-* Now upgrade:
-```
 docker-compose down
+```
+* Delete your existing db and ptree (double check the actual names of your volumes, they may differ!):
+```
+docker volume rm standalone_pg_data
+docker volume rm standalone_hkp_data
+```
+* Now upgrade and start back up:
+```
 git pull && git checkout branch-2.2
 ./mksite.bash
 docker-compose build
