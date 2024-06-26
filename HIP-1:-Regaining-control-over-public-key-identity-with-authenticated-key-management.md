@@ -83,7 +83,15 @@ User makes a signed HTTP request in a similar format to the replace procedure ab
 
 `POST /pks/delete keytext=...&keysig=...`
 
-The keytext is the (armored) key to be deleted. The keysig is a detached gpg signature over the keytext, made by itself.
+The keytext is the (armored) key to be deleted with endpoint prefix:
+
+```
+op="/pks/delete\n"
+echo -ne "$op" >$keytext
+gpg --export -a $1 >>$keytext
+```
+(hockeypuck < 2.2 didn't use any prefix, i.e. op="").
+The keysig is a detached gpg signature over the keytext, made by itself.
 
 A POST method is used rather than DELETE for compatibility. While DELETE technically allows for a request body, some HTTP middleware such as reverse-proxies may not.
 
