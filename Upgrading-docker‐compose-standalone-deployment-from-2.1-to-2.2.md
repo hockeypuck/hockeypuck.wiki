@@ -10,8 +10,8 @@ cp .env .env.bak
 echo "PGP_EXPORT=standalone_pgp_import" >> .env
 ./clean-sks-dump.bash
 ./create-sks-dump.bash
-mv .env.bak .env
 docker-compose down
+mv .env.bak .env
 ```
 * Delete your existing db and ptree (double check the actual names of your volumes, they may differ!):
 ```
