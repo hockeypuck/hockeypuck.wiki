@@ -3,7 +3,7 @@ If you are using the `docker-compose/standalone` deployment, this can be done by
 
 NOTE that this assumes your running docker-compose configuration is under the `standalone` directory.
 
-* First, dump your current database to the default import location and shut down the service:
+* First, dump your current database to the default import location and IMMEDIATELY shut down the service:
 ```
 cd contrib/docker-compose/standalone
 cp .env .env.bak
