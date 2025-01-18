@@ -22,7 +22,7 @@ If a direct revocation signature exists on the primary key, it is treated as mor
 
 # Out of scope
 
-This proposal is compatible with first-party attested third-party certifications ([1pa3pc](https://mailarchive.ietf.org/arch/msg/openpgp/hHLFrIhccgJgw6_8MvNE9NgjaOI/)) as described in [rfc4880bis](https://datatracker.ietf.org/doc/draft-koch-openpgp-2015-rfc4880bis/) and implemented in some client software. The difference is that 1pa3pc relies on an explicit statement by the key owner, whereas this proposal infers the same intent from the structure of the key with the latest self-signature. Since 1pa3pc is implemented by a self-sig this proposal would in most cases result in the same behaviour as 1pa3pc, even if 1pa3pc were not explicitly implemented.
+This proposal is compatible with first-party attested third-party certifications as described in [the draft RFC](https://datatracker.ietf.org/doc/draft-dkg-openpgp-1pa3pc/) and implemented in some client software. The difference is that 1pa3pc relies on an explicit statement by the key owner, whereas this proposal infers the same intent from the structure of the key with the latest self-signature. Since 1pa3pc is implemented by a self-sig this proposal would in most cases result in the same behaviour as 1pa3pc, even if 1pa3pc were not explicitly implemented.
 
 # Security considerations
 
