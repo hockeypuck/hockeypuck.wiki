@@ -1,3 +1,5 @@
+(Note that this may no longer be required if we are migrating to HKP-based key discovery, as per the latest HKP draft)
+
 If Hockeypuck exposed a WKD endpoint, domain owners could use hockeypuck instead of other WKD implementations that lack sufficient features.
 
 # Motivation
