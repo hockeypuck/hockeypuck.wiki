@@ -1,3 +1,5 @@
+(Note that this is mainly a client side mitigation, and may not require significant server-side effort if pm/gc supports the necessary wire formats)
+
 # Motivation
 
 It is generally accepted that a key owner should be able to control the distribution of third-party sigs on their key, however it is not desirable that they should control the distribution of third-party sig revocations - otherwise the key owner could prevent a revocation from being seen by their correspondents and thereby continue to present their key as valid even if it were not.
@@ -34,6 +36,6 @@ We could specify attestations over the revocations in order to make them locally
 
 This may need changes to client software in order to work correctly; not all client software will expect to receive revocations made *by* the requested key. See also https://github.com/hockeypuck/hockeypuck/issues/96#issuecomment-1540337586 and https://dkg.gitlab.io/draft-openpgp-abuse-resistant-keystore/#name-revoking-third-party-certif
 
-A wire format for distribution of third-party certification revocations is described in https://datatracker.ietf.org/doc/html/draft-gallagher-openpgp-user-attributes
+A wire format for distribution of third-party certification revocations is described in https://datatracker.ietf.org/doc/html/draft-gallagher-openpgp-user-attributes .
 
 This removes a potential abuse vector introduced by HIP 3 and 1pa3pc.
