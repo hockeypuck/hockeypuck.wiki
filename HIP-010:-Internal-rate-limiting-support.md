@@ -1,3 +1,5 @@
+See [#387](https://github.com/hockeypuck/hockeypuck/issues/387)
+
 # Motivation
 
 Currently, connection rate limiting to prevent abuse is managed by an external haproxy (shipped under `contrib/docker-compose/standalone`), however this has several shortcomings:
