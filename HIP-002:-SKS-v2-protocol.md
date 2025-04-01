@@ -1,4 +1,4 @@
-See #384
+See [#384](https://github.com/hockeypuck/hockeypuck/issues/384)
 
 # Motivation
 
