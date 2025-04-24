@@ -27,6 +27,7 @@ A recursive keyserver MAY implement the following:
 * The proxied query should contain a query parameter to prevent looping
 * Any results obtained should be returned to the client, and added to a local cache
 * The cache should be refreshed via a parcimonie algorithm, and eventually expired
+* If a "preferred keyserver" subpacket exists, it should be polled for updates
 * The provenance of a cached key should be displayed in the index view
 
 A recursive keyserver MAY also implement the following:
