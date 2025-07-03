@@ -29,6 +29,7 @@ We should ensure that all schemas are explicitly versioned; if we wish to make c
 ## Human-friendly dumps of PGP messages
 
 ```
+{
   "@context": "https://hockeypuck.io/schemas/pgp-message-v1",
   "marker": {
     "data": "PGP"
