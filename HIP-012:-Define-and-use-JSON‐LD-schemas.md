@@ -1,7 +1,7 @@
 # Motivation
 
 We currently use JSON to represent certificates in both the database back end and the user-facing templating engine (`jsonhkp`).
-We also propose (in #394) to merge all internal memory representations of certificates into the `jsonhkp` schema.
+We also propose ([#394](https://github.com/hockeypuck/hockeypuck/issues/394)) to merge all internal memory representations of certificates into the `jsonhkp` schema.
 Other OpenPGP implementations have also expressed an interest in a common JSON representation of arbitrary OpenPGP material.
 Updates to the existing `jsonhkp` schema may therefore be required, and a publicly available, versioned schema for JSON representations would be a natural way to unify these efforts.
 
@@ -45,7 +45,7 @@ We should ensure that all schemas are explicitly versioned; if we wish to make c
 
 ## OpenPGP signatures over arbitrary JSON objects
 
-This could be used to authenticate administrative commands to a keyserver [#394](https://github.com/hockeypuck/hockeypuck/issues/394), or sign an email proof over an arbitrary transport [#385](https://github.com/hockeypuck/hockeypuck/issues/385).
+This could be used to authenticate administrative commands to a keyserver ([#359](https://github.com/hockeypuck/hockeypuck/issues/359)), or sign an email proof over an arbitrary transport ([#385](https://github.com/hockeypuck/hockeypuck/issues/385)).
 
 ```
 {
