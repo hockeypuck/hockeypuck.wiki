@@ -1,6 +1,6 @@
-_Note: This comes out of thinking about [#79](https://github.com/hockeypuck/hockeypuck/issues/79), and is partially implemented in [#89](https://github.com/hockeypuck/hockeypuck/issues/89)._
+**Note: This mechanism has been partially reverted, due to concerns raised in [#136](https://github.com/hockeypuck/hockeypuck/issues/136). Readers should refer to [HIP-5](https://github.com/hockeypuck/hockeypuck/wiki/HIP-005:-Reliable-personal-data-deletion-using-self-signatures) instead.**
 
-_Discussion about issues arising can be found in [#136](https://github.com/hockeypuck/hockeypuck/issues/136)._
+_Note: This comes out of thinking about [#79](https://github.com/hockeypuck/hockeypuck/issues/79), and is partially implemented in [#89](https://github.com/hockeypuck/hockeypuck/issues/89)._
 
 # Motivation
 
