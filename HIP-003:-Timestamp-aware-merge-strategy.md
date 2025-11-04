@@ -28,12 +28,12 @@ This proposal is compatible with first-party approved third-party certifications
 
 It is possible in principle for a race condition to occur whereby different versions of the same key with the same latest timestamp are submitted to the keyserver network at similar times. This could be abused by an attacker to prevent the propagation of third-party sigs that the key owner intended to be distributed. If this were to occur, the key owner must add a new self-sig and republish in order to distribute the correct set of third-party sigs. Such an attack would be of limited use, and given the timescales involved is unlikely to be cost-effective.
 
-Restricting the distribution of third-party sigs may also restrict the distribution of revocations of those sigs, which is undesirable. See [HIP 4](https://github.com/hockeypuck/hockeypuck/wiki/HIP-4:-Third-party-revocation-sig-distribution) for a possible solution (note that this concern also applies to 1pa3pc).
+Restricting the distribution of third-party sigs may also restrict the distribution of revocations of those sigs, which is undesirable. See [HIP 4](https://github.com/hockeypuck/hockeypuck/wiki/HIP-004:-Third-party-revocation-sig-distribution) for a possible solution (note that this concern also applies to 1pa3pc).
 
 # Compatibility
 
 This will result in failure to recon completely with keyservers using a different merge strategy. It will therefore break compatibility with sks-keyserver and older versions of Hockeypuck. However, it should be noted that there is in principle no solution to the sig-spam problem that does not involve a breaking change of similar impact.
 
-If implemented in combination with [HIP 2](https://github.com/hockeypuck/hockeypuck/wiki/HIP-2:-SKS-v2-protocol), the above should effectively eliminate third-party sig spam, and if [HIP 5](https://github.com/hockeypuck/hockeypuck/wiki/HIP-5:-Reliable-personal-data-deletion-using-self-signatures) were also implemented, [HIP 1](https://github.com/hockeypuck/hockeypuck/wiki/HIP-1:-Regaining-control-over-public-key-identity-with-authenticated-key-management) would be obsolete.
+If implemented in combination with [HIP 2](https://github.com/hockeypuck/hockeypuck/wiki/HIP-002:-SKS-v2-protocol), the above should effectively eliminate third-party sig spam, and if [HIP 5](https://github.com/hockeypuck/hockeypuck/wiki/HIP-005:-Reliable-personal-data-deletion-using-self-signatures) were also implemented, [HIP 1](https://github.com/hockeypuck/hockeypuck/wiki/HIP-001:-Regaining-control-over-public-key-identity-with-authenticated-key-management) would be obsolete.
 
 See also http://ru.iiec.unam.mx/5728/1/goodit.pdf
