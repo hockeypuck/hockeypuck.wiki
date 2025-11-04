@@ -49,7 +49,7 @@ V2 recon proceeds using the same algorithm as V1, with modifications:
 
 This proposal is orthogonal to first-party attested third-party certifications (1pa3pc) as described in rfc4880bis and implemented in some client software. 1pa3pc packets would be treated as self-sigs under the above scheme, and are therefore compatible, however some of the advantages of 1pa3pc can be obtained with v2 recon alone, as third-party sigs will not readily propagate.
 
-Updates to the merge strategy and treatment of revocations are treated in [HIP 3](https://github.com/hockeypuck/hockeypuck/wiki/HIP-3:-Timestamp-aware-merge-strategy) and [HIP 4](https://github.com/hockeypuck/hockeypuck/wiki/HIP-4:-Third-party-revocation-sig-distribution) respectively, however it is recommended that all three be taken together for maximum effect.
+Updates to the merge strategy and treatment of revocations are treated in [HIP 3](https://github.com/hockeypuck/hockeypuck/wiki/HIP-003:-Timestamp-aware-merge-strategy) and [HIP 4](https://github.com/hockeypuck/hockeypuck/wiki/HIP-004:-Third-party-revocation-sig-distribution) respectively, however it is recommended that all three be taken together for maximum effect.
 
 # Security considerations
 
