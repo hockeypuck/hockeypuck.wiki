@@ -1,51 +1,30 @@
 # NEWS
 
-We are pleased to announce the release of Hockeypuck 2.2.
+We are pleased to announce the release of Hockeypuck 2.3.
 
-Hockeypuck is a modern synchronising keyserver that is optimised for ease of deployment, particularly in containerised environments  via docker-compose.
+Hockeypuck is a modern synchronising keyserver that is optimised for ease of deployment, particularly in containerised environments via docker-compose.
 
+## Hockeypuck 2.3
 
-## Hockeypuck 2.2
-
-Hockeypuck 2.2 is a significant upgrade that includes the following changes:
-
+Hockeypuck 2.3 is primarily a technical-debt release, but also adds features to ease the upgrade process in a production environment.
 
 ### Features
 
-* Fully stable sync (https://github.com/hockeypuck/hockeypuck/issues/198)
-* Improved multithreading safety (https://github.com/hockeypuck/hockeypuck/issues/170)
-* Deletion of personal data from hard-revoked keys (https://github.com/hockeypuck/hockeypuck/issues/250)
-* Admin deletion of keys via signed submissions (https://hockeypuck.io/admin.html)
-* Detached revocation certificate support (https://github.com/hockeypuck/hockeypuck/issues/281)
+* Updates to the PostgreSQL table schemas (https://github.com/hockeypuck/hockeypuck/pull/408)
+* Offline, in-place reload of all key material (https://github.com/hockeypuck/hockeypuck/pull/404)
+* Online reindexing of table schemas (https://github.com/hockeypuck/hockeypuck/pull/393)
+* PKS support (https://github.com/hockeypuck/hockeypuck/pull/392)
 
-### Bugfixes
+There are no breaking changes between the 2.2 and 2.3 branches, and SKS sync is supported between 2.2 and 2.3 peers.
 
-* Missing direct key signature validation (https://github.com/hockeypuck/hockeypuck/issues/199)
-* Missing subkeys with v3 sbinds (https://github.com/hockeypuck/hockeypuck/issues/205)
-* Missing CORS headers (https://github.com/hockeypuck/hockeypuck/issues/226)
-* HTTPS binding errors (https://github.com/hockeypuck/hockeypuck/issues/295)
-* Many cosmetic improvements (https://github.com/hockeypuck/hockeypuck/issues/257 https://github.com/hockeypuck/hockeypuck/issues/289 https://github.com/hockeypuck/hockeypuck/issues/291 ...)
+The 2.3 release adds support for online reindexing of the database schema, and offline dump-less reloading of the dataset. Reindexing is enabled by default, and will ensure that the schema is always updated to the latest version. Offline dump-less reload is implemented by a separate utility, hockeypuck-reload - see https://hockeypuck.io/upgrading.html#TOC_1.2. for instructions.
 
-### Deprecations
+Due to changes in the database schema, it is strongly recommended to upgrade to 2.3 as soon as possible. Hockeypuck 2.4 will be released in early 2026, and will require the new schema to support [RFC9580](https://tools.ietf.org/html/rfc9580) and HKPv2.
 
-* SKS-keyserver recon compatibility
-* UAT image packets
-* User deletion and replacement of keys via /pks/delete and /pks/replace endpoints (https://github.com/hockeypuck/hockeypuck/issues/136)
+2.3 also adds support for PKS-over-email and PKS-over-HTTP unidirectional sync. This is not enabled by default - see https://hockeypuck.io/configuration.html#TOC_1.3.3. for configuration details.
 
-
-Dropping sks-keyserver backwards compatibility gets rid of several long-running sync issues. Hockeypuck validates self-sigs but sks-keyserver does not, and maintaining sync consistency with sks-keyserver means storing and propagating obsolete and broken packets, which has never worked reliably. We believe this is the root cause of the “key churn” issues experienced by keyserver operators in recent years.
-
-Dropping support for UAT images reduces the storage footprint of a keyserver, and eliminates an obvious abuse vector.
-
-The /pks/delete and /pks/replace endpoints for end-user control have several weaknesses and are now deprecated. They are still available for use by operators (with a slightly modified protocol, see https://hockeypuck.io/admin.html).
-
-User control of their own keys will in future be primarily handled via self-signatures and self-revocations (“self-sovereignty”). Hard revocation of a key (e.g. by publishing the revocation certificate saved at key generation time) causes all User IDs attached to that key to be deleted. This allows key owners to automatically remove their personal information from the entire keyserver network. Further self-sovereignty features are planned for upcoming releases (e.g. https://github.com/hockeypuck/hockeypuck/wiki/HIP-3:-Timestamp-aware-merge-strategy).
-
+Hockeypuck 2.3 development is kindly supported by [NGI Zero Core](https://nlnet.nl/project/Hockeypuck/).
 
 ## Installation and upgrading
 
-You can install it by cloning the repo from https://github.com/hockeypuck/hockeypuck and checking out the branch `branch-2.2`, then following the instructions in the `README.md` file. You should not deploy from the `master` branch in production.
-
-BEWARE that while it is possible to upgrade from 2.1 to 2.2 in-place, it is RECOMMENDED to dump and restore into a clean install, using an empty Postgres database (beware that `hockeypuck-load` will not delete any existing data). This is because version 2.2 has stricter key validation policies (see below) and the best way to ensure your database is fully updated is to reload from a fresh dump. An in-place upgraded hockeypuck will eventually sync with its peers, but the process is inefficient due to the large number of changes involved.
-
-* [Upgrading a docker‐compose/standalone deployment](https://github.com/hockeypuck/hockeypuck/wiki/Upgrading-docker%E2%80%90compose-standalone-deployment-from-2.1-to-2.2)
+You can install it by cloning the repo from https://github.com/hockeypuck/hockeypuck and checking out the branch `branch-2.3`, then following the instructions in the `README.md` file. You should not deploy from the `master` branch or the `latest` docker image in production.
