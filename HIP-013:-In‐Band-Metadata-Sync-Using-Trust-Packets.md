@@ -16,7 +16,7 @@ The body of an SKS trust packet is as follows:
 * Four domsep bytes:
     * Three UTF-8 application identifier bytes, containing either “sks” or “SKS”
     * One uint8 context identifier byte (same code points as GnuPG)
-* If the domsep string was “SKS”: 
+* If the application identifier was “SKS”: 
     * A four-octet length of the following field
     * A hashed signature subpacket area
 * An unhashed signature subpacket area consisting of the rest of the packet body
