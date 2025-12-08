@@ -6,27 +6,28 @@ Keyservers may wish to store and sync config and metadata such as blocklist entr
 
 # Design
 
-Original PGP used a trust packet body consisting of two uint8 fields. GnuPG extended this by a minimum of four extra bytes: three bytes containing “gpg” in UTF-8, and one uint8 field denoting the context (0=signature, 1=key, 2=userid), followed optionally by further GnuPG-specific fields. A trust packet immediately follows the "trustable" packet to which it refers, before any signatures over that packet (internally, GnuPG treats it as an extension of the preceding packet).
+Original PGP used a trust packet body consisting of two uint8 fields denoting key/userid trust, and cached signature verification state. GnuPG extended this with four domsep bytes: three UTF-8 bytes containing “gpg”, and one uint8 field denoting the context (0=signature, 1=key, 2=userid), followed optionally by further GnuPG-specific fields. A trust packet immediately follows the "trustable" packet to which it refers, before any signatures over that packet (internally, GnuPG treats it as an extension of the preceding packet).
 
-The SKS trust packet follows the above wire format up to and including the domsep and context fields, to minimise the risk of breaking a legacy parser if encountered unexpectedly.
+The SKS trust packet follows the above wire format up to and including the domsep fields, to minimise the risk of breaking a legacy parser if encountered unexpectedly.
 
 The body of an SKS trust packet is as follows:
 
-* Two zero bytes (TBC, we may wish to set the top bit of the second byte to prevent GnuPG attempting to parse it)
-* Three domsep bytes containing either “sks” or “SKS” in UTF-8
-* One byte to denote context (same code points as GnuPG)
+* Two uint8 zero bytes (TBC, we may wish to set the top bit of the second byte to prevent GnuPG attempting to parse it)
+* Four domsep bytes:
+    * Three UTF-8 application identifier bytes, containing either “sks” or “SKS”
+    * One uint8 context identifier byte (same code points as GnuPG)
 * If the domsep string was “SKS”: 
     * A four-octet length of the following field
     * A hashed signature subpacket area
 * An unhashed signature subpacket area consisting of the rest of the packet body
 
-Metadata should generally be stored as notation subackets in the user namespace, but other subpacket types may also be included if appropriate, such as embedded signatures.
+Metadata should generally be stored as notation subpackets in the user namespace, but other subpacket types may also be included if appropriate, such as embedded signatures.
 
 The SKS trust packet comes in two forms:
 
-* A “quiet SKS trust packet” has a lowercase domsep string of “sks”, and is omitted from SKS digest calculations. It is therefore only synced as a side effect of another update, and is used for non-critical metadata. It can be safely served to legacy peers, as they will silently discard it.
+* A “quiet SKS trust packet” has a lowercase application identifier of “sks”, and is omitted from SKS digest calculations. It is therefore only synced as a side effect of another update, and is used for non-critical metadata. It can be safely served to legacy peers, as they will silently discard it.
 
-* A “noisy SKS trust packet” has an uppercase domsep string of “SKS”, and its contents up to the end of the hashed area are included in SKS digest calculations. If it is not present on both sides, it will therefore cause sync failure, so is used only for critical information, or where sync failure is unavoidable (e.g. with mismatched blocklists)
+* A “noisy SKS trust packet” has an uppercase application identifier of “SKS”, and its contents up to the end of the hashed area are included in SKS digest calculations. If it is not present on both sides, it will therefore cause sync failure, so is used only for critical information, or where sync failure is unavoidable (e.g. with mismatched blocklists)
 
 Noisy trust packets are particularly useful where the trust packet itself is the only available data, for example when a key has been blocked. Since there is no associated certificate data, the trust packet must contribute to the SKS hash, otherwise all entries would have the same hash and would not sync. For most use cases a quiet trust packet should be employed.
 
