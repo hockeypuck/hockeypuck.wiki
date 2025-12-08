@@ -41,7 +41,7 @@ Unlike GnuPG, which permits at most one trust packet per "trustable" packet, SKS
 
 ## Enumerable domains
 
-A redacted certificate may contain a quiet trust packet with notations denoting search terms for which the redacted certificate should be served. This can be used to cache part of the identity string from a deleted userid, for example if a domain owner wishes to serve hard revocations in response to searches for their domain name, which would otherwise not be indexable.
+A redacted certificate may contain a quiet trust packet with notations denoting search terms for which the redacted certificate should be served. This can be used to cache part of the identity string from a deleted userid, for example if a domain owner wishes to serve hard revocations in response to searches for their domain name, which would otherwise not be indexable. (see https://github.com/hockeypuck/hockeypuck/issues/338)
 
 Keyservers configured with a list of enumerable domains will add to a quiet trust packet the domain portion of any userids that they delete due to a redacting signature. In turn, the indexer will treat these notations as additional search keywords.
 
