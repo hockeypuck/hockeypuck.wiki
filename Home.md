@@ -21,7 +21,7 @@ The 2.3 release adds support for online reindexing of the database schema, and o
 
 Due to changes in the database schema, it is strongly recommended to upgrade to 2.3 as soon as possible. Hockeypuck 2.4 will be released in early 2026, and will require the new schema to support [RFC9580](https://tools.ietf.org/html/rfc9580) and HKPv2.
 
-2.3 also adds support for PKS-over-email and PKS-over-HTTP unidirectional sync. This is not enabled by default - see https://hockeypuck.io/configuration.html#TOC_1.3.3. for configuration details.
+2.3 also adds support for PKS-over-email and PKS-over-HTTP unidirectional sync. This is not enabled by default - see https://hockeypuck.io/configuration.html#TOC_1.4.1. and https://hockeypuck.io/configuration.html#TOC_1.5. for configuration details.
 
 Hockeypuck 2.3 development is kindly supported by [NGI Zero Core](https://nlnet.nl/project/Hockeypuck/).
 
