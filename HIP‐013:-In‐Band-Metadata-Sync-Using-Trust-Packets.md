@@ -6,7 +6,7 @@ Keyservers may wish to store and sync config and metadata such as blocklist entr
 
 # Design
 
-Original PGP used a trust packet body consisting of two uint8 fields. GnuPG extended this by a minimum of four extra bytes, three bytes containing “gpg” in UTF-8, and one uint8 field denoting the context (key, userid, or signature), followed optionally by further GnuPG-specific fields. A trust packet immediately follows the packet to which it refers (internally, GnuPG treats it as an extension of the preceding packet).
+Original PGP used a trust packet body consisting of two uint8 fields. GnuPG extended this by a minimum of four extra bytes: three bytes containing “gpg” in UTF-8, and one uint8 field denoting the context (key, userid, or signature), followed optionally by further GnuPG-specific fields. A trust packet immediately follows the packet to which it refers (internally, GnuPG treats it as an extension of the preceding packet).
 
 The SKS trust packet follows the above wire format up to and including the domsep and context fields, to minimise the risk of breaking a legacy parser if encountered unexpectedly.
 
