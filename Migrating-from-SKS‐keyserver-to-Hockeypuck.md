@@ -15,7 +15,12 @@ To migrate from SKS-keyserver to Hockeypuck:
 * [Perform a dump from SKS-keyserver to local disk](https://github.com/SKS-Keyserver/sks-keyserver/wiki/DumpingKeys). The dump itself should be no more than 20GB in size. The procedure may however require up to 25GB of extra (temporary) disk space, if using the "filesystem snapshots" method.
 * If using `docker-compose/standalone`, [follow the instructions there](https://github.com/hockeypuck/hockeypuck/blob/master/contrib/docker-compose/standalone/).
 * Otherwise:
-    * Install hockeypuck [from source](https://github.com/hockeypuck/hockeypuck/releases) or [docker image](https://github.com/hockeypuck/hockeypuck/pkgs/container/hockeypuck).
+    * Install Hockeypuck [from source](https://github.com/hockeypuck/hockeypuck/releases) or [docker image](https://github.com/hockeypuck/hockeypuck/pkgs/container/hockeypuck).
     * [Configure it](https://hockeypuck.io/configuration.html#TOC_1.3.1.) with a PostgreSQL connection string.
     * Incant `hockeypuck-load {{dumpfile-directory}}` to load the dumps.
     * Now start up your service.
+
+It is recommended not to enable any partner keyservers when initially setting up and testing Hockeypuck.
+Most keyserver operators will wish to test the haproxy rate limiting before peering - this ensures that no one keyserver can be used as a back door for abuse into the rest of the network.
+In addition, existing sync partners may see a large delta of keys when re-connecting to your new Hockeypuck instance, and this may result in unnecessary network and/or disk traffic.
+Please compare notes with your peers before re-enabling sync with your partners.
