@@ -21,6 +21,6 @@ To migrate from SKS-keyserver to Hockeypuck:
     * Now start up your service.
 
 It is recommended not to enable any partner keyservers when initially setting up and testing Hockeypuck.
-Most keyserver operators will wish to test the haproxy rate limiting before peering - this ensures that no one keyserver can be used as a back door for abuse into the rest of the network.
+Most keyserver operators will wish to test your haproxy rate limiting before peering - this ensures that no one keyserver can be used as a back door for abuse into the rest of the network.
 In addition, existing sync partners may see a large delta of keys when re-connecting to your new Hockeypuck instance, and this may result in unnecessary network and/or disk traffic.
-Please compare notes with your peers before re-enabling sync with your partners.
+Please compare notes with your partners before re-enabling sync.
