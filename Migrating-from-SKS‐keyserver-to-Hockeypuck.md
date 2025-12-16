@@ -1,0 +1,20 @@
+# Prerequisites
+
+A production dataset of ~6M keys will require ~40GB of disk space for postgres and ~15GB for the dump files.
+
+Hockeypuck can be installed against an existing postgres instance, or using its own copy of postgres.
+If using an existing instance, hockeypuck will require a fresh database and credentials with full privileges on that database.
+
+A public-facing instance of Hockeypuck SHOULD be located behind a haproxy instance with rate-limiting enabled. This is most easily done using the pre-built [`docker-compose/standalone` deployment](https://github.com/hockeypuck/hockeypuck/blob/master/contrib/docker-compose/standalone/README.md). Otherwise, the haproxy configuration can be extracted from that directory and implemented separately.
+
+# Migration
+
+To migrate from SKS-keyserver to Hockeypuck:
+
+* [Perform a dump from SKS-keyserver to local disk](https://github.com/SKS-Keyserver/sks-keyserver/wiki/DumpingKeys). The dump itself should be no more than 20GB in size. The procedure may however require up to 25GB of extra (temporary) disk space, if using the "filesystem snapshots" method.
+* If using `docker-compose/standalone`, [follow the instructions there](https://github.com/hockeypuck/hockeypuck/blob/master/contrib/docker-compose/standalone/README.md).
+* Otherwise:
+    * Install hockeypuck [from source](https://github.com/hockeypuck/hockeypuck/releases) or [docker image](https://github.com/hockeypuck/hockeypuck/pkgs/container/hockeypuck).
+    * [Configure it](https://hockeypuck.io/configuration.html#TOC_1.3.1.) with a postgres connection string.
+    * Incant `hockeypuck-load {{dumpfile-directory}}` to load the dumps.
+    * Now start up your service.
