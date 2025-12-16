@@ -6,7 +6,7 @@ Hockeypuck requires [PostgreSQL](https://www.postgresql.org/docs/current/index.h
 You will normally have to create a fresh database in PostgreSQL, and a user account with full privileges on that database.
 The only exception is if you are using the [`docker-compose/standalone`](https://github.com/hockeypuck/hockeypuck/blob/master/contrib/docker-compose/standalone/) deployment template.
 
-A public-facing instance of Hockeypuck SHOULD be located behind a haproxy instance with rate-limiting enabled. This is most easily done using the [`docker-compose/standalone`](https://github.com/hockeypuck/hockeypuck/blob/master/contrib/docker-compose/standalone/) deployment template. Otherwise, the [haproxy configuration](https://github.com/hockeypuck/hockeypuck/tree/master/contrib/docker-compose/standalone/haproxy/etc/haproxy.d) can be extracted and implemented separately.
+A public-facing instance of Hockeypuck SHOULD be located behind a [haproxy](https://www.haproxy.org/) instance with rate-limiting enabled. This is most easily done using the [`docker-compose/standalone`](https://github.com/hockeypuck/hockeypuck/blob/master/contrib/docker-compose/standalone/) deployment template. Otherwise, the [haproxy configuration](https://github.com/hockeypuck/hockeypuck/tree/master/contrib/docker-compose/standalone/haproxy/etc/haproxy.d) can be extracted and implemented separately.
 
 # Migration
 
