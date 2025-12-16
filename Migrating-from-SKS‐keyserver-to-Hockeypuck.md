@@ -4,7 +4,7 @@ A production dataset of ~6M keys will require ~40GB of disk space for postgres a
 
 Hockeypuck requires [PostgreSQL](https://www.postgresql.org/docs/current/index.html).
 You will normally have to create a fresh database in PostgreSQL, and a user account with full privileges on that database.
-The only exception is if you are using the [`docker-compose/standalone`](https://github.com/hockeypuck/hockeypuck/blob/master/contrib/docker-compose/standalone/) deployment template.
+The only exception is if you are using the [`docker-compose/standalone`](https://github.com/hockeypuck/hockeypuck/blob/master/contrib/docker-compose/standalone/) deployment template, which will provision a PostgreSQL database automatically.
 
 A public-facing instance of Hockeypuck SHOULD be located behind a [haproxy](https://www.haproxy.org/) instance with connection rate-limiting enabled. This is most easily done using the [`docker-compose/standalone`](https://github.com/hockeypuck/hockeypuck/blob/master/contrib/docker-compose/standalone/) deployment template. Otherwise, the [haproxy configuration](https://github.com/hockeypuck/hockeypuck/tree/master/contrib/docker-compose/standalone/haproxy/etc/haproxy.d) can be extracted and implemented separately.
 
