@@ -26,10 +26,10 @@ The SKS trust packet comes in two forms:
 
 * A “noisy SKS trust packet” has an uppercase application identifier of “SKS”, and its contents up to the end of the first subpacket are included in SKS digest calculations. If it is not present on both sides, it will therefore cause sync failure, so is used only for critical information, or where sync failure is unavoidable (e.g. with mismatched blocklists)
 
-Noisy trust packets are particularly useful where the trust packet itself is the only available data, for example when a key has been blocked. Since there is no associated certificate data, the trust packet must contribute to the SKS hash, otherwise all entries would have the same hash and would not sync. Similarly, noisy trust packets MUST be distinct up to the end of the first subpacket; this can be achieved by several means:
+Noisy trust packets are particularly useful where the trust packet itself is the only available data, for example when a key has been blocked. Since there is no associated certificate data, the trust packet must contribute to the SKS hash, otherwise all entries would have the same hash and would not sync. Similarly, if more than one noisy trust packet was permitted in a TPK, their contributions to the SKS hash should differ. Noisy trust packets MUST therefore be bitwise distinct up to the end of the first subpacket; this can be achieved by several means:
 
-* In the case of a bare trust packet standing in for a blocked primary key, the version-tagged fingerprint of the primary key is included in the first subpacket.
-* Otherwise, the SKS hash of the preceding non-trust packet SHOULD be included in the first subpacket.
+* In the case of a bare trust packet standing in for a blocked primary key, the version-tagged fingerprint of the primary key for which it is a surrogate is included in the first subpacket.
+* Otherwise, the SKS hash of the preceding non-trust packet (the "trustable" packet) SHOULD be included in the first subpacket.
 
 For most use cases a quiet trust packet should be employed instead.
 
