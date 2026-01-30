@@ -16,10 +16,7 @@ The body of an SKS trust packet is as follows:
 * Four domsep bytes:
     * Three UTF-8 application context bytes, containing either “sks” or “SKS”
     * One uint8 packet context byte, containing the type ID (tag) of the preceding non-trust packet, or 0 (see below)
-* If the application identifier was “SKS”:
-    * A two-octet length of the following field
-    * A hashed unique ID (packet-context dependent)
-* An unhashed signature subpacket area consisting of the rest of the packet body
+* A signature subpacket area consisting of the rest of the packet body
 
 Metadata should generally be stored as notation subpackets, but other subpacket types may also be included if appropriate, such as embedded signatures.
 
@@ -27,18 +24,16 @@ The SKS trust packet comes in two forms:
 
 * A “quiet SKS trust packet” has a lowercase application identifier of “sks”, and is omitted from SKS digest calculations. It is therefore only synced as a side effect of another update, and is used for non-critical metadata. It can be safely served to legacy peers, as they will silently discard it.
 
-* A “noisy SKS trust packet” has an uppercase application identifier of “SKS”, and its contents up to the end of the hashed area are included in SKS digest calculations. If it is not present on both sides, it will therefore cause sync failure, so is used only for critical information, or where sync failure is unavoidable (e.g. with mismatched blocklists)
+* A “noisy SKS trust packet” has an uppercase application identifier of “SKS”, and its contents up to the end of the first subpacket are included in SKS digest calculations. If it is not present on both sides, it will therefore cause sync failure, so is used only for critical information, or where sync failure is unavoidable (e.g. with mismatched blocklists)
 
-Noisy trust packets are particularly useful where the trust packet itself is the only available data, for example when a key has been blocked. Since there is no associated certificate data, the trust packet must contribute to the SKS hash, otherwise all entries would have the same hash and would not sync. Similarly, noisy trust packets MUST be distinct up to the end of the hashed area; this can be achieved by several means:
+Noisy trust packets are particularly useful where the trust packet itself is the only available data, for example when a key has been blocked. Since there is no associated certificate data, the trust packet must contribute to the SKS hash, otherwise all entries would have the same hash and would not sync. Similarly, noisy trust packets MUST be distinct up to the end of the first subpacket; this can be achieved by several means:
 
-* In the case of a bare trust packet standing in for a blocked primary key, the version-tagged fingerprint of the primary key is included in the hashed area.
-* Otherwise, the SKS hash of the preceding non-trust packet SHOULD be included in the hashed area.
+* In the case of a bare trust packet standing in for a blocked primary key, the version-tagged fingerprint of the primary key is included in the first subpacket.
+* Otherwise, the SKS hash of the preceding non-trust packet SHOULD be included in the first subpacket.
 
 For most use cases a quiet trust packet should be employed instead.
 
-Noisy trust packets MUST NOT contain any superfluous metadata in their hashed ares, such as the generating server or application, or a timestamp. Multiple servers could independently create semantically-equivalent packets and if the hashed areas were not binary identical they would never resolve.
-
-All trust packets may however contain such metadata in their unhashed areas.
+Noisy trust packets MUST NOT contain any superfluous metadata in the first (hashed) subpacket, such as the generating server or application, or a timestamp. Multiple servers could independently create semantically-equivalent packets and if the hashed subpackets were not binary identical they would never resolve. Such metadata MUST be contained in the subsequent (unhashed) subpackets.
 
 Unlike GnuPG, which permits at most one trust packet per "trustable" packet, SKS imposes no such restriction - this allows trust packets from multiple sources to be aggregated.
 
@@ -54,7 +49,7 @@ Keyservers operated by the same person or organisation can be configured to add 
 
 ## Forbidden keys
 
-Each forbidden key will have a record in the `keys` database containing a single noisy trust packet only. The trust packet's hashed area contains the version-tagged fingerprint of the blocked primary key, and the packet context is 0.
+Each forbidden key will have a record in the `keys` database containing a single noisy trust packet only. The trust packet's initial (hashed) subpacket contains the version-tagged fingerprint of the blocked primary key, and the packet context is 0.
 
 This “key” will be synced like any other entry in the database, but will not automatically be added to the database of a receiving server. This will in general cause a persistent sync delta, but it should be remembered that blocklist differences already cause such deltas by design, and are handled by the LRU cache.
 
